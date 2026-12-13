@@ -50,25 +50,6 @@ Offline research is a built-in reference library, not live search. Optional dire
 
 GLB/OBJ/PLY include visible Maya Bay water; STL/DXF export terrain only. Cutaway is a viewing tool, not a destructive edit. Mesh Check is advisory. Scene dimensions are local model units; bay and mountain models are scaled artistic studies, not DEM/lidar/survey reconstructions. In Blender choose File → Import → glTF 2.0 and Material Preview to see vertex colours.
 
-## Publish with GitHub Pages
-
-1. Create a public repository named `strata-studio` at https://github.com/new (or choose your own name). If starting empty, do not add another README or license.
-2. Extract the ZIP and upload its **contents** to the root of the `main` branch, keeping `assets/`, `examples/`, `prompts/` and all filenames intact. Commit. If the upload omits hidden files, create an empty `.nojekyll` file manually.
-3. In **Settings → Pages**, select **Deploy from a branch**, branch `main`, folder `/(root)`, then Save.
-4. Open the deployed URL shown on the Pages settings screen, usually `https://YOUR-USERNAME.github.io/strata-studio/`. Check the gallery, editor, example viewers and downloads.
-
-Alternatively, from the extracted directory (Git installed, empty remote created):
-
-```sh
-git init -b main
-git add .
-git commit -m "Publish STRATA Studio 3"
-git remote add origin https://github.com/YOUR-USERNAME/strata-studio.git
-git push -u origin main
-```
-
-Official instructions: https://docs.github.com/en/pages/getting-started-with-github-pages/configuring-a-publishing-source-for-your-github-pages-site
-
 ## License and acknowledgment
 
 Copyright (c) 2026 Yash Munnalal Gupta. [MIT License](LICENSE). Free for personal, educational and commercial use, modification and redistribution with the copyright and license notice retained. Suggested credit: **Created using STRATA Studio by Yash Munnalal Gupta.** See [NOTICE.md](NOTICE.md) for acknowledgments and optional third-party dependencies.
