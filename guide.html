@@ -1,0 +1,27 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="author" content="Yash Munnalal Gupta"><title>User & AI guide | STRATA Studio</title><link rel="stylesheet" href="assets/site.css"></head><body><header><a class="brand" href="index.html">STRATA / STUDIO 03</a><nav><a href="studio.html">Open studio</a><a href="index.html#examples">Examples</a><a href="guide.html">User & AI guide</a><a href="LICENSE">License</a></nav></header><main><article><div class="kicker">Documentation / 01</div><h1>User &amp; AI guide</h1><p class="lead">Create, sculpt, explore, and export your first 3D scene.</p><h2>1. Create and navigate</h2><ol><li>Open <a href="studio.html">the studio</a>. Pick a preset and click CREATE PRESET.</li><li>Adjust generator settings or resolution. Maya Bay and Kailash have dedicated shapes; cave dimensions do not apply.</li><li>Drag with SCULPT OFF to orbit, scroll to zoom. FRAME resets the view, TOP shows a bird's-eye view.</li><li>INSIDE explores a cave; FLY allows movement. Click viewport to look; WASD/arrows move, Shift rises, Ctrl descends, Esc releases pointer lock. Mountain and bay have no inside cave paths.</li></ol><h2>2. Edit and save</h2><p>Turn SCULPT ON, select Raise, Carve, Smooth, Flatten, Paint or Tunnel, then adjust brush radius and strength and drag. Right-drag or Shift-drag rotates. Use Ctrl/Cmd+Z to undo and Ctrl/Cmd+Shift+Z or Ctrl/Cmd+Y to redo. CUTAWAY inspects a section; MESH CHECK flags topology issues. PROJECT downloads editable JSON, LOAD opens it, RECOVER restores local autosave when available. Save manually before switching scenes.</p><h2>3. AI chat — no API key</h2><ol><li>Enter a concept into the research field, then click BRIEF to copy the prompt.</li><li>Paste into ChatGPT or another AI chat. Ask for valid JSON only and honest source notes.</li><li>Copy the returned JSON into AI PLAN (JSON) and click APPLY PLAN. This replaces the current scene.</li><li>Inspect, refine and export.</li></ol><p><a href="AI_PROMPTS.md">Full prompt library</a> · <a href="prompts/maya-bay-plan.json">Maya Bay plan</a> · <a href="prompts/mount-kailash-plan.json">Kailash plan</a> · <a href="prompts/limestone-cavern-plan.json">Cave plan</a></p><pre id="samplePrompt">You are a geological 3D technical artist. Create a STRATA Studio 3 procedural
+scene for [a tropical limestone cave with an underground river].
+If browsing is available, use reliable sources; otherwise label claims
+unverified. Do not invent citations or measured geometry. Return ONLY valid
+JSON (no prose), following this example schema:
+{
+  &quot;notes&quot;: &quot;Known facts versus artistic estimates&quot;,
+  &quot;sources&quot;: [],
+  &quot;recipe&quot;: {
+    &quot;name&quot;: &quot;Tropical river cave&quot;,
+    &quot;seed&quot;: 4201,
+    &quot;arch&quot;: &quot;river&quot;,
+    &quot;res&quot;: &quot;standard&quot;,
+    &quot;surface&quot;: {&quot;base&quot;: 13.5, &quot;amp&quot;: 5},
+    &quot;cave&quot;: {&quot;trunkR&quot;: 3.1, &quot;depth&quot;: 10, &quot;branches&quot;: 2,
+             &quot;chambers&quot;: 2, &quot;water&quot;: 0.85, &quot;crystals&quot;: 0},
+    &quot;palette&quot;: {&quot;rock&quot;: &quot;#8b8274&quot;, &quot;mineral&quot;: &quot;#d8d4c4&quot;,
+                &quot;grass&quot;: &quot;#3f5c33&quot;, &quot;soil&quot;: &quot;#6a5540&quot;}
+  },
+  &quot;strokes&quot;: []
+}
+Allowed arch: river, dry, ice, lava, sea, slot, cenote, shaft, maya, kailash.
+Resolution: fast, standard, fine. Seed integer 0–999999.
+Surface base 5–22, amp 0–8. Cave trunkR 0.9–4.5, depth 3–20,
+branches 0–4, chambers 0–3, water 0–1, crystals 0 or 1.
+Palette colours use #RRGGBB. Start with empty strokes if unsure.
+For maya or kailash use the dedicated preset, no invented caves.</pre><button class="button" id="copy">Copy prompt</button><span id="copystatus" aria-live="polite"></span><h2>4. Export</h2><p>GLB is best for Blender and compatible engines: geometry, normals, vertex RGB and basic material, but no UV image textures. JSON preserves editability, HTML viewer shares an interactive model, PNG saves a screenshot. OBJ/PLY support colour, STL only geometry. DXF/SVG/CSV provide procedural geometry or survey-style data. Repair topology before 3D printing. See <a href="README.md">README</a> for the complete format table.</p><h2>5. Privacy and accuracy</h2><p>Offline research is built-in reference text, not live web search. Optional direct API calls send prompts and keys to the chosen endpoint, may incur costs or fail due to CORS. Prefer manual copy/paste. Never commit secrets. Models are procedural artistic studies, not actual surveys. A desktop browser is recommended.</p><h2>6. License and hosting</h2><p>Copyright © 2026 Yash Munnalal Gupta. Free under MIT; retain notices when redistributing. Suggested credit: Created using STRATA Studio by Yash Munnalal Gupta. Read <a href="README.md">README</a> for GitHub Pages steps.</p></article><script>document.getElementById('copy').onclick=async()=>{let s=document.getElementById('copystatus');try{await navigator.clipboard.writeText(document.getElementById('samplePrompt').innerText);s.textContent='Copied';}catch(e){s.textContent='Select and copy the prompt manually.';}};</script></main><footer>© 2026 Yash Munnalal Gupta · Free to use under MIT · <a href="NOTICE.md">Acknowledgments</a> · Procedural models, not geographic surveys.</footer></body></html>

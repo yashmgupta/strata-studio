@@ -1,0 +1,1474 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Mount Kailash · STRATA Studio</title>
+<meta name="author" content="Yash Munnalal Gupta">
+<meta name="description" content="Free procedural 3D terrain and cave sculpting studio.">
+<!--
+MIT License
+
+Copyright (c) 2026 Yash Munnalal Gupta
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+-->
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#0a0d10;color:#dfe7ee;
+  font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;-webkit-font-smoothing:antialiased}
+#c{position:fixed;inset:0;display:block}
+.p{position:fixed;z-index:6;background:rgba(11,15,20,.86);border:1px solid rgba(255,255,255,.09);
+  border-radius:11px;backdrop-filter:blur(12px);box-shadow:0 16px 44px rgba(0,0,0,.55)}
+h1{margin:0;font-size:11px;letter-spacing:.24em;color:#ffc987;font-weight:600}
+.sub{color:#78899a;font-size:8px;letter-spacing:.16em;margin-top:3px}
+.sect{font-size:8px;letter-spacing:.18em;color:#78899a;margin:3px 0 6px}
+input,textarea{width:100%;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.1);
+  color:#e8f0f7;border-radius:6px;padding:6px 8px;font:inherit;font-size:10px;outline:none}
+input:focus,textarea:focus{border-color:rgba(255,201,135,.5)}
+textarea{resize:none;line-height:1.45;font-size:8.5px}
+button{font:inherit;font-size:8.5px;letter-spacing:.09em;color:#c6d4e0;background:rgba(255,255,255,.055);
+  border:1px solid rgba(255,255,255,.1);border-radius:6px;padding:6px 8px;cursor:pointer;transition:.14s}
+button:hover{background:rgba(255,201,135,.15);border-color:rgba(255,201,135,.45);color:#ffe6c4}
+button.on{background:rgba(255,201,135,.2);border-color:rgba(255,201,135,.65);color:#fff3e2}
+button.pri{background:rgba(95,216,232,.15);border-color:rgba(95,216,232,.4);color:#c5f5fd}
+button.pri:hover{background:rgba(95,216,232,.27)}
+button:disabled{opacity:.4;cursor:default}
+#top{left:14px;top:14px;padding:11px 13px;width:308px}
+#top .row{display:flex;gap:5px;margin-top:9px}
+#left{left:14px;bottom:14px;width:308px;padding:11px 13px;display:flex;flex-direction:column;gap:6px;
+  max-height:calc(100vh - 222px);overflow:auto}
+#left .row{display:flex;gap:5px}
+#brief{max-height:104px;overflow:auto;font-size:9px;line-height:1.62;color:#9cadbd;
+  border-left:2px solid rgba(95,216,232,.35);padding-left:8px;min-height:36px}
+#brief b{color:#e2edf6;font-weight:500}
+.tag{color:#5fd8e8}
+#right{right:14px;top:14px;width:220px;padding:11px 13px;display:flex;flex-direction:column;gap:8px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.tools button{padding:7px 3px;font-size:8px;letter-spacing:.05em}
+.tools button.wide{grid-column:span 2}
+.sl{display:flex;flex-direction:column;gap:3px}
+.sl label{display:flex;justify-content:space-between;color:#78899a;font-size:8px;letter-spacing:.1em}
+.sl b{color:#ffc987;font-weight:500}
+input[type=range]{-webkit-appearance:none;appearance:none;height:3px;background:rgba(255,255,255,.14);
+  border-radius:2px;padding:0;border:0;margin:2px 0}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:11px;height:11px;border-radius:50%;
+  background:#ffc987;cursor:pointer;box-shadow:0 0 0 3px rgba(255,201,135,.13)}
+#sw{display:flex;gap:5px}
+#sw button{width:24px;height:20px;border-radius:5px;border:1px solid rgba(255,255,255,.16);padding:0}
+#sw button.on{outline:2px solid #ffc987;outline-offset:2px}
+.chk{display:flex;align-items:center;justify-content:space-between;font-size:8.5px;color:#9cadbd;
+  letter-spacing:.08em;margin-top:2px}
+.chk input{accent-color:#ffc987;width:14px;height:14px}
+#stats{display:grid;grid-template-columns:1fr 1fr;gap:2px 6px;font-size:8px;color:#78899a}
+#stats b{color:#cbdae6;font-weight:500}
+#mapWrap{border-top:1px solid rgba(255,255,255,.08);padding-top:7px}
+#map{display:block;width:194px;height:106px;border-radius:4px}
+#bar{left:50%;transform:translateX(-50%);bottom:14px;padding:6px;display:flex;gap:5px;z-index:7}
+#hint{left:50%;transform:translateX(-50%);bottom:62px;padding:5px 12px;font-size:8.5px;
+  letter-spacing:.1em;color:#cbd8e3;opacity:0;transition:.4s;pointer-events:none;z-index:7}
+#hint.show{opacity:1}
+#cross{position:fixed;left:50%;top:50%;width:12px;height:12px;margin:-6px 0 0 -6px;
+  pointer-events:none;opacity:.4;z-index:4;display:none}
+#cross:before,#cross:after{content:"";position:absolute;background:#e8f1f7}
+#cross:before{left:5.5px;top:0;width:1px;height:12px}
+#cross:after{top:5.5px;left:0;height:1px;width:12px}
+body.inside #cross{display:block}
+#modal{position:fixed;inset:0;z-index:30;display:none;place-items:center;background:rgba(4,6,9,.78)}
+#modal.show{display:grid}
+#modal .box{width:min(760px,92vw);display:flex;flex-direction:column;gap:9px;background:#0b1015;
+  border:1px solid rgba(255,255,255,.1);border-radius:12px;padding:15px}
+#modal h2{margin:0;font-size:10px;letter-spacing:.2em;color:#ffc987;font-weight:600}
+#mText{height:40vh;font-size:8.5px;white-space:pre;overflow:auto}
+#modal .row{display:flex;gap:5px;justify-content:flex-end;align-items:center}
+#exp{left:50%;top:50%;transform:translate(-50%,-50%);padding:14px;width:min(560px,92vw);display:none;z-index:25}
+#exp.show{display:block}
+#exp .grid{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+#exp button{justify-content:flex-start;flex-direction:column;align-items:flex-start;gap:3px;padding:9px 10px}
+#exp button small{color:#78899a;font-size:8px;letter-spacing:.02em}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);z-index:40;padding:6px 13px;
+  background:rgba(95,216,232,.16);border:1px solid rgba(95,216,232,.45);color:#cdf7ff;border-radius:7px;
+  font-size:9px;letter-spacing:.08em;opacity:0;transition:.3s;pointer-events:none;max-width:70vw}
+#toast.show{opacity:1}
+#load{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:#0a0d10;
+  color:#8fa1b0;font-size:10px;letter-spacing:.26em;transition:opacity .6s;padding:24px;text-align:center}
+#load.gone{opacity:0;pointer-events:none}
+body.viewer #left,body.viewer #right,body.viewer #bar,body.viewer #top .editonly{display:none}
+
+:root{color-scheme:dark}body{font-family:system-ui,-apple-system,sans-serif} .p{background:rgba(17,22,29,.94);border-color:#2b3542;box-shadow:0 12px 32px #0007;backdrop-filter:blur(12px)}
+h1{font-size:14px;letter-spacing:.14em}.sub,.sect{font-size:10px;letter-spacing:.09em}button,input,textarea,select{font-size:11px}button{min-height:29px;letter-spacing:.035em}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid #5fd8e8;outline-offset:2px}#top,#left{width:290px}#left{max-height:calc(100vh - 185px)}#right{width:234px;max-height:calc(100vh - 28px);overflow:auto}#map{width:100%;height:auto}#brief{font-size:10px}#stats,.sl label,.chk{font-size:10px}.tools button{font-size:10px}#bar{flex-wrap:wrap;justify-content:center;max-width:calc(100vw - 28px)}#exp{max-height:88vh;overflow:auto;box-shadow:0 0 0 100vmax #0008}#exp .row{display:flex;align-items:center;gap:6px}#exp button{text-align:left;display:flex}#exp button small{font-size:10px;line-height:1.35}.exportnote{font-size:12px;line-height:1.5;color:#a3b3c6;margin:12px 0}select{background:#161d26;color:#e3eaf3;border:1px solid #35404b;border-radius:5px;padding:6px}details{border:1px solid #2b3542;border-radius:6px;padding:7px}summary{cursor:pointer;color:#a7c0d2;font-size:10px;letter-spacing:.06em;margin-bottom:4px}.paramgrid{display:grid;grid-template-columns:1fr 1fr;gap:5px}.paramgrid label{font-size:10px;color:#9cadbd}#sceneName{color:#d0dbe5;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.clean #left,.clean #right,.clean #bar,.clean #top .editonly:has(#bSurf){display:none}.clean #top{width:auto}body.viewer #top .editonly{display:none}body.viewer #top{width:auto}#top .row{flex-wrap:nowrap}#top .row button{padding-left:5px;padding-right:5px;font-size:10px;min-width:0}#sectionSlider[hidden]{display:none}#top .row button{flex:1;white-space:nowrap}#load.gone{visibility:hidden}#sectionSlider{padding:4px 0}#fileLoad{display:none}#mInfo{max-width:48%;overflow-wrap:anywhere}#exp .grid{grid-template-columns:repeat(2,minmax(0,1fr))}#load{font-size:12px}
+@media(max-width:850px){#top{width:260px}#left{width:245px;max-height:44vh;bottom:72px}#right{width:185px;top:170px;max-height:calc(100vh - 250px)}#bar{width:max-content}#exp{width:94vw}#mapWrap{display:none}}@media(max-width:550px){#top{left:8px;top:8px}#left{left:8px;width:52vw}#right{right:8px;width:40vw}#bar{bottom:6px}#exp .grid{grid-template-columns:1fr}#top button{font-size:10px}}
+</style>
+</head>
+<body>
+<script data-strata-preset>window.__PRESET__={"app": "strata-cave-studio", "v": 3, "recipe": {"name": "Mount Kailash · artistic relief", "seed": 1337, "arch": "kailash", "res": "fine", "surface": {"base": 14, "amp": 4.2}, "cave": {"trunkR": 2.3, "depth": 10, "branches": 0, "chambers": 0, "water": 0, "crystals": 0}, "palette": {"rock": "#554e49", "mineral": "#f0f3f2", "grass": "#82756a", "soil": "#76675a"}}, "strokes": [], "cam": {"az": 0.85, "el": 0.5, "dist": 82, "target": [0, 9.6, 0]}, "scene": {"wire": false, "sun": 2.6, "section": false, "sectionPosition": 0}, "editable": false};</script>
+<canvas id="c"></canvas>
+<div id="cross"></div>
+
+<div id="top" class="p">
+  <h1>STRATA / STUDIO 03</h1>
+  <div class="sub">TERRAIN + CAVERNS / VOLUMETRIC WORKSPACE</div>
+  <div class="row editonly">
+    <button id="bSurf" class="on">SURFACE</button>
+    <button id="bIn">INSIDE</button>
+    <button id="bFly">FLY</button>
+    <button id="bUndo" disabled>UNDO</button><button id="bRedo" disabled>REDO</button>
+  </div>
+  <div class="row editonly"><button id="bEdit">SCULPT OFF</button><button id="bHome">FRAME</button><button id="bTop">TOP</button><button id="bHide">PANELS</button></div>
+  <div id="sceneName" class="sub"></div>
+  <div class="sub" style="letter-spacing:.03em;line-height:1.5">© 2026 Yash Munnalal Gupta · MIT License</div>
+</div>
+
+<div id="left" class="p">
+  <div class="sect">01 / SCENE PRESET</div><select id="preset"></select><button id="bPreset" class="pri">CREATE PRESET</button>
+  <details id="params"><summary>GENERATOR SETTINGS</summary><div class="paramgrid"><label>Seed<input id="pSeed" type="number" min="0" max="999999"></label><label>Passage radius<input id="pRadius" type="number" min="0.9" max="4.5" step="0.1"></label><label>Depth<input id="pDepth" type="number" min="3" max="20" step="1"></label><label>Branches<input id="pBranches" type="number" min="0" max="4"></label><label>Chambers<input id="pChambers" type="number" min="0" max="3"></label><label>Relief<input id="pRelief" type="number" min="0" max="8" step="0.5"></label></div><button id="bParams">APPLY SETTINGS</button></details>
+  <div class="sect">02 / OFFLINE RESEARCH</div>
+  <input id="loc" value="Sơn Đoòng, Vietnam"/>
+  <div class="row">
+    <button id="bResearch" class="pri" style="flex:1">RESEARCH</button>
+    <button id="bRandom">SURPRISE</button>
+  </div>
+  <div id="brief">Choose a preset or use the built-in geology reference. Offline research is not live web search.</div>
+  <div class="row">
+    <button id="bSculpt" style="flex:1">SCULPT FROM BRIEF</button>
+    <button id="bSeed">RESEED</button>
+  </div>
+  <div class="sect">03 / AI PLAN (JSON)</div>
+  <textarea id="plan" rows="4" spellcheck="false" placeholder="Paste a plan: recipe + strokes"></textarea>
+  <div class="row">
+    <button id="bApply" style="flex:1">APPLY PLAN</button>
+    <button id="bPrompt">BRIEF</button>
+  </div>
+  <details><summary>OPTIONAL AI CONNECTION</summary><div class="sub" style="line-height:1.5;letter-spacing:0">Prefer BRIEF + chat copy/paste. Direct API sends your key to the endpoint you enter; never publish a key.</div>
+  <div class="row">
+    <input id="apiBase" value="https://api.openai.com/v1" style="flex:1.6"/>
+    <input id="apiModel" value="gpt-4o-mini" style="flex:1"/>
+  </div>
+  <div class="row">
+    <input id="apiKey" type="password" placeholder="API key · optional, not saved"/>
+    <button id="bAsk">ASK</button>
+  </div></details>
+</div>
+
+<div id="right" class="p">
+  <div class="sect">SCULPT</div>
+  <div class="tools">
+    <button data-tool="raise" class="on">RAISE</button>
+    <button data-tool="carve">CARVE</button>
+    <button data-tool="smooth">SMOOTH</button>
+    <button data-tool="flatten">FLATTEN</button>
+    <button data-tool="paint">PAINT</button>
+    <button data-tool="tunnel">TUNNEL</button>
+  </div>
+  <div class="sl">
+    <label>BRUSH <b id="vRad">1.20 m</b></label>
+    <input id="rad" type="range" min="0.25" max="5" step="0.05" value="1.2"/>
+  </div>
+  <div class="sl">
+    <label>STRENGTH <b id="vStr">0.60</b></label>
+    <input id="str" type="range" min="0.1" max="1.5" step="0.05" value="0.6"/>
+  </div>
+  <div id="sw"></div>
+  <div class="sect">SCENE</div>
+  <div class="row" style="display:flex;gap:4px">
+    <button id="bRegen" style="flex:1">REGENERATE</button>
+    <button id="bWire">WIRE</button>
+  </div>
+  <div class="row" style="display:flex;gap:4px">
+    <button id="bWater" style="flex:1">WATER</button>
+    <button id="bSun">SUN</button>
+  </div>
+  <div class="row" style="display:flex;gap:4px"><button id="bSection" style="flex:1">CUTAWAY</button><button id="bAudit">MESH CHECK</button></div><div class="sl" id="sectionSlider" hidden><label>Section position <b id="vSection">0.0</b></label><input id="sectionX" type="range" min="-18" max="18" step="0.6" value="0"></div>
+   <div class="chk">Keep edits on regenerate<input id="keep" type="checkbox" checked></div>
+  <div class="chk">SDF resolution
+    <select id="res" style="width:84px;padding:3px 4px;font-size:8px">
+      <option value="fast">fast</option>
+      <option value="standard" selected>standard</option>
+      <option value="fine">fine</option>
+    </select>
+  </div>
+  <div id="stats">
+    <span>VERTS</span><b id="sV">0</b>
+    <span>TRIS</span><b id="sT">0</b>
+    <span>PASSAGE</span><b id="sL">0 m</b>
+    <span>FPS</span><b id="sF">0</b>
+  </div>
+  <div id="mapWrap">
+    <div class="sect">SURVEY MAP</div>
+    <canvas id="map" width="390" height="212"></canvas>
+  </div>
+</div>
+
+<div id="bar" class="p">
+  <button id="bExp" class="pri">EXPORT ▾</button>
+  <button id="bJSON">PROJECT</button>
+  <button id="bLoad">LOAD</button>
+  <button id="bPub">PUBLISH</button><button id="bRestore">RECOVER</button><input id="fileLoad" type="file" accept=".json,application/json" hidden>
+</div>
+
+<div id="exp" class="p">
+  <div class="row"><h1 style="flex:1">EXPORT</h1><button id="eClose">✕</button></div>
+  <div class="exportnote">Export the full sculpted mesh (cutaway is a view only) or save an editable project. Model units are metres for caves; Maya Bay and Kailash are scaled artistic studies. GLB/OBJ/PLY include visible sea; STL/DXF export land only.</div><label class="chk">Direct download <input id="direct" type="checkbox" checked></label><div class="grid" id="eGrid"></div>
+</div>
+
+<div id="hint" class="p">CLICK TO LOOK · WASD MOVE · SHIFT UP · CTRL DOWN · CLICK SCULPTS</div>
+<div id="modal"><div class="box">
+  <h2 id="mTitle">EXPORT</h2>
+  <textarea id="mText" spellcheck="false"></textarea>
+  <div class="row">
+    <span id="mInfo" style="margin-right:auto;color:#78899a;font-size:8.5px"></span>
+    <button id="mApply" style="display:none">APPLY</button>
+    <button id="mCopy">COPY</button>
+    <button id="mDown" class="pri">DOWNLOAD</button>
+    <button id="mClose">CLOSE</button>
+  </div>
+</div></div>
+<div id="toast"></div>
+<div id="load">GENERATING CAVERN…</div>
+
+<script>
+window.addEventListener('error',function(e){
+  var l=document.getElementById('load'); if(!l) return; l.className='';
+  l.innerHTML='<div style="color:#ff9e9e;font-size:11px;line-height:1.7;max-width:640px">'
+   +'<b style="letter-spacing:.2em">SCRIPT ERROR</b><br><br>'+String(e.message||e)
+   +'<br><span style="color:#8fa1b0">'+(e.filename||'').split('/').pop()+':'+(e.lineno||0)+'</span></div>';
+});
+</script>
+<script type="module">
+/* Local WebGL rendering adapter — no remote libraries required. */
+class Vec3{
+ constructor(x=0,y=0,z=0){this.set(x,y,z)} set(x,y,z){this.x=x;this.y=y;this.z=z;return this} copy(v){return this.set(v.x,v.y,v.z)} clone(){return new Vec3(this.x,this.y,this.z)} fromArray(a){return this.set(...a)} toArray(){return [this.x,this.y,this.z]} add(v){return this.addScaledVector(v,1)} sub(v){return this.addScaledVector(v,-1)} addScaledVector(v,s){return this.set(this.x+v.x*s,this.y+v.y*s,this.z+v.z*s)} multiplyScalar(s){return this.set(this.x*s,this.y*s,this.z*s)} negate(){return this.multiplyScalar(-1)} dot(v){return this.x*v.x+this.y*v.y+this.z*v.z} lengthSq(){return this.dot(this)} normalize(){return this.multiplyScalar(1/(Math.sqrt(this.lengthSq())||1))} crossVectors(a,b){return this.set(a.y*b.z-a.z*b.y,a.z*b.x-a.x*b.z,a.x*b.y-a.y*b.x)} setScalar(s){return this.set(s,s,s)} }
+class Color{constructor(r=0,g,b){g===undefined?this.set(r):Object.assign(this,{r,g,b})}set(c){if(typeof c==='string')c=parseInt(c.replace('#',''),16);this.r=((c>>16)&255)/255;this.g=((c>>8)&255)/255;this.b=(c&255)/255;return this}copy(c){this.r=c.r;this.g=c.g;this.b=c.b;return this}lerp(c,t){this.r+=(c.r-this.r)*t;this.g+=(c.g-this.g)*t;this.b+=(c.b-this.b)*t;return this}multiplyScalar(s){this.r*=s;this.g*=s;this.b*=s;return this}}
+class Camera{constructor(fov,aspect,near,far){Object.assign(this,{fov,aspect,near,far,position:new Vec3(),rotation:{order:'YXZ',set:(x,y)=>{this.dir.set(-Math.sin(y)*Math.cos(x),Math.sin(x),-Math.cos(y)*Math.cos(x))}},dir:new Vec3(0,0,-1)})}lookAt(p){this.dir.copy(p).sub(this.position).normalize()} getWorldDirection(v){return v.copy(this.dir)}add(){}updateProjectionMatrix(){}}
+class Geometry{constructor(){this.attributes={}}setAttribute(k,v){this.attributes[k]=v;return this}setIndex(i){this.index=i;return this}computeBoundingSphere(){}dispose(){this.disposed=true}}
+class Attribute{constructor(array,itemSize){Object.assign(this,{array,itemSize})}}
+class Material{constructor(o){Object.assign(this,o)}dispose(){}}
+class Mesh{constructor(geometry,material){Object.assign(this,{geometry,material,visible:true,position:new Vec3(),scale:new Vec3(1,1,1),quaternion:{setFromUnitVectors(){}}})}}
+class Scene{constructor(){this.children=[]}add(...o){this.children.push(...o)}remove(o){this.children=this.children.filter(x=>x!==o)}}
+class Light{constructor(c,intensity){Object.assign(this,{intensity,position:new Vec3(),target:{position:new Vec3()},shadow:{mapSize:{set(){}},camera:{updateProjectionMatrix(){}}}})}}
+class Raycaster{constructor(){this.ray={origin:new Vec3(),direction:new Vec3()}}setFromCamera(ndc,c){const f=c.dir,r=new Vec3().crossVectors(f,new Vec3(0,1,0)).normalize(),u=new Vec3().crossVectors(r,f).normalize(),t=Math.tan(c.fov*Math.PI/360);this.ray.origin.copy(c.position);this.ray.direction.copy(f).addScaledVector(r,ndc.x*t*c.aspect).addScaledVector(u,ndc.y*t).normalize()}}
+class Plane extends Geometry{constructor(w,h){super();this.setAttribute('position',new Attribute(new Float32Array([-w/2,0,-h/2,w/2,0,-h/2,w/2,0,h/2,-w/2,0,h/2]),3));this.setAttribute('normal',new Attribute(new Float32Array([0,1,0,0,1,0,0,1,0,0,1,0]),3));this.setIndex(new Attribute(new Uint32Array([0,2,1,0,3,2]),1))}rotateX(){}}
+class Ring extends Geometry{constructor(){super();this.isRing=true}}
+class SoftwareRenderer{
+ constructor(canvas){this.canvas=canvas;this.ctx=canvas.getContext('2d');if(!this.ctx)throw Error('No canvas renderer available');this.last='';this.ids=new WeakMap();this.next=1;this.pixelRatio=1}
+ setSize(w,h){this.canvas.width=Math.round(w*Math.min(1,1400/w));this.canvas.height=Math.round(h*Math.min(1,1400/w));this.canvas.style.width=w+'px';this.canvas.style.height=h+'px';this.last=''}
+ render(scene,cam){const meshes=scene.children.filter(m=>m.visible&&m.geometry?.index&&!m.geometry.isRing);for(const m of meshes)if(!this.ids.has(m.geometry))this.ids.set(m.geometry,this.next++);const sign=[cam.position.x,cam.position.y,cam.position.z,cam.dir.x,cam.dir.y,cam.dir.z,sun.intensity,...meshes.map(m=>this.ids.get(m.geometry)+':'+m.material.wireframe)].join('/');if(sign===this.last)return;this.last=sign;
+ const ctx=this.ctx,W=this.canvas.width,H=this.canvas.height,im=ctx.createImageData(W,H),pix=im.data,depth=new Float32Array(W*H);depth.fill(Infinity);for(let i=0;i<pix.length;i+=4){pix[i]=12;pix[i+1]=16;pix[i+2]=22;pix[i+3]=255}
+ const f=cam.dir,r=new Vec3().crossVectors(f,new Vec3(0,1,0)).normalize(),u=new Vec3().crossVectors(r,f).normalize(),zoom=H*.5/Math.tan(cam.fov*Math.PI/360),light=sun.intensity>.2?1:.05;
+ for(const m of meshes){const g=m.geometry,p=g.attributes.position.array,n=g.attributes.normal.array,c=g.attributes.color?.array,ix=g.index.array,N=p.length/3,px=new Float32Array(N),py=new Float32Array(N),pz=new Float32Array(N),rgb=new Float32Array(p.length);
+ for(let i=0,j=0;i<N;i++,j+=3){const x=p[j]+m.position.x-cam.position.x,y=p[j+1]+m.position.y-cam.position.y,z=p[j+2]+m.position.z-cam.position.z,d=x*f.x+y*f.y+z*f.z;pz[i]=d;px[i]=W/2+zoom*(x*r.x+y*r.y+z*r.z)/d;py[i]=H/2-zoom*(x*u.x+y*u.y+z*u.z)/d;const nx=n[j],ny=n[j+1],nz=n[j+2],dif=Math.max(0,-.49*nx+.72*ny+.43*nz),fill=Math.max(0,.72*nx+.31*ny-.62*nz),sh=.46+.16*Math.max(ny,0)+light*(.55*dif+.16*fill);rgb[j]=255*Math.min(1,(c?c[j]:.14)*sh+.025*(1-Math.max(ny,0)));rgb[j+1]=255*Math.min(1,(c?c[j+1]:.3)*sh+.038*(1-Math.max(ny,0)));rgb[j+2]=255*Math.min(1,(c?c[j+2]:.4)*sh+.06*(1-Math.max(ny,0)))}
+ for(let k=0;k<ix.length;k+=3){const a=ix[k],b=ix[k+1],cc=ix[k+2];if(Math.min(pz[a],pz[b],pz[cc])<cam.near)continue;const ax=px[a],ay=py[a],bx=px[b],by=py[b],cx=px[cc],cy=py[cc],den=(by-cy)*(ax-cx)+(cx-bx)*(ay-cy);if(Math.abs(den)<.001)continue;const x0=Math.max(0,Math.floor(Math.min(ax,bx,cx))),x1=Math.min(W-1,Math.ceil(Math.max(ax,bx,cx))),y0=Math.max(0,Math.floor(Math.min(ay,by,cy))),y1=Math.min(H-1,Math.ceil(Math.max(ay,by,cy)));for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){const wa=((by-cy)*(x+.5-cx)+(cx-bx)*(y+.5-cy))/den,wb=((cy-ay)*(x+.5-cx)+(ax-cx)*(y+.5-cy))/den,wc=1-wa-wb;if(wa<0||wb<0||wc<0)continue;if(m.material.wireframe&&Math.min(wa,wb,wc)>.11)continue;const d=wa*pz[a]+wb*pz[b]+wc*pz[cc],i=x+y*W;if(d>=depth[i])continue;depth[i]=d;const j=i*4;for(let l=0;l<3;l++)pix[j+l]=wa*rgb[a*3+l]+wb*rgb[b*3+l]+wc*rgb[cc*3+l]}}
+ }ctx.putImageData(im,0,0)
+ }
+}
+
+class Renderer{
+ constructor(o){this.canvas=o.canvas;const gl=this.gl=this.canvas.getContext('webgl2',{antialias:true,alpha:false});if(!gl){this.soft=new SoftwareRenderer(this.canvas);this.shadowMap={};return;}this.shadowMap={};this.cache=new Map();this.pixelRatio=1;
+ const shader=(type,src)=>{let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw Error(gl.getShaderInfoLog(s));return s};
+ this.p=gl.createProgram();gl.attachShader(this.p,shader(gl.VERTEX_SHADER,`#version 300 es
+ in vec3 aPos;in vec3 aNormal;in vec3 aColor;uniform vec3 eye,right,up,forward,offset;uniform vec2 proj;uniform vec2 clip;out vec3 n,c,p;void main(){p=aPos+offset;n=aNormal;c=aColor;vec3 v=p-eye;float z=dot(v,forward);gl_Position=vec4(dot(v,right)*proj.x,dot(v,up)*proj.y,z*clip.x+clip.y,z);}`));gl.attachShader(this.p,shader(gl.FRAGMENT_SHADER,`#version 300 es
+ precision highp float;in vec3 n,c,p;uniform float daylight;uniform vec3 eye;out vec4 outColor;void main(){vec3 N=normalize(n);vec3 sun=normalize(vec3(-.56,.82,.49));float d=max(0.,dot(N,sun));float fill=max(0.,dot(N,normalize(vec3(.7,.3,-.6))));float amb=.46+.16*max(N.y,0.);vec3 col=c*(amb+daylight*(.55*d+.16*fill));col+=vec3(.025,.038,.06)*(1.-max(N.y,0.));float fog=smoothstep(100.,190.,distance(p,eye));outColor=vec4(mix(col,vec3(.065,.085,.115),fog),1.);}`));gl.linkProgram(this.p);if(!gl.getProgramParameter(this.p,gl.LINK_STATUS))throw Error(gl.getProgramInfoLog(this.p));this.a=['aPos','aNormal','aColor'].map(s=>gl.getAttribLocation(this.p,s));this.u={};for(const s of ['eye','right','up','forward','offset','proj','clip','daylight'])this.u[s]=gl.getUniformLocation(this.p,s);gl.enable(gl.DEPTH_TEST);}
+ setPixelRatio(v){this.pixelRatio=v}setSize(w,h){if(this.soft){this.soft.setSize(w,h);return;}this.canvas.width=Math.round(w*this.pixelRatio);this.canvas.height=Math.round(h*this.pixelRatio);this.canvas.style.width=w+'px';this.canvas.style.height=h+'px'}
+ render(scene,camera){if(this.soft){this.soft.render(scene,camera);return;}const gl=this.gl;gl.viewport(0,0,this.canvas.width,this.canvas.height);gl.clearColor(.048,.064,.086,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.useProgram(this.p);const f=camera.dir,r=new Vec3().crossVectors(f,new Vec3(0,1,0)).normalize(),u=new Vec3().crossVectors(r,f).normalize(),t=1/Math.tan(camera.fov*Math.PI/360);const v=(k,v)=>gl.uniform3f(this.u[k],v.x,v.y,v.z);v('eye',camera.position);v('forward',f);v('right',r);v('up',u);gl.uniform2f(this.u.proj,t/camera.aspect,t);gl.uniform2f(this.u.clip,(camera.far+camera.near)/(camera.far-camera.near),-2*camera.far*camera.near/(camera.far-camera.near));gl.uniform1f(this.u.daylight,typeof sun!=='undefined'&&sun.intensity>.2?1.:.05);
+ for(const [g,b] of this.cache)if(g.disposed){for(const x of b.buffers)gl.deleteBuffer(x);this.cache.delete(g)}
+ for(const m of scene.children){if(!m.visible||!m.geometry||m.geometry.isRing||!m.geometry.index)continue;const g=m.geometry;let b=this.cache.get(g);if(!b){const p=g.attributes.position.array,n=g.attributes.normal.array;let c=g.attributes.color?.array;if(!c){let col=new Color(m.material.color||0x234855);c=new Float32Array(p.length);for(let i=0;i<c.length;i+=3)c.set([col.r,col.g,col.b],i)}const ix=g.index.array,wire=new Uint32Array(ix.length*2);for(let i=0,j=0;i<ix.length;i+=3){wire.set([ix[i],ix[i+1],ix[i+1],ix[i+2],ix[i+2],ix[i]],j);j+=6}let buffers=[];for(const a of [p,n,c,ix,wire]){let k=gl.createBuffer(),target=buffers.length<3?gl.ARRAY_BUFFER:gl.ELEMENT_ARRAY_BUFFER;gl.bindBuffer(target,k);gl.bufferData(target,a,gl.STATIC_DRAW);buffers.push(k)}b={buffers,count:ix.length};this.cache.set(g,b)}v('offset',m.position);for(let i=0;i<3;i++){gl.bindBuffer(gl.ARRAY_BUFFER,b.buffers[i]);gl.enableVertexAttribArray(this.a[i]);gl.vertexAttribPointer(this.a[i],3,gl.FLOAT,false,0,0)}const wire=m.material.wireframe;gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,b.buffers[wire?4:3]);gl.drawElements(wire?gl.LINES:gl.TRIANGLES,b.count*(wire?2:1),gl.UNSIGNED_INT,0);}
+ }
+}
+const LocalTHREE={Vector3:Vec3,Vector2:class{constructor(x=0,y=0){this.set(x,y)}set(x,y){this.x=x;this.y=y}},Color,PerspectiveCamera:Camera,BufferGeometry:Geometry,BufferAttribute:Attribute,Mesh,MeshStandardMaterial:Material,MeshBasicMaterial:Material,Scene,DirectionalLight:Light,HemisphereLight:Light,AmbientLight:Light,SpotLight:Light,FogExp2:class{},Raycaster,PlaneGeometry:Plane,RingGeometry:Ring,WebGLRenderer:Renderer};
+
+
+let THREE=LocalTHREE;
+if(new URLSearchParams(location.search).get('renderer')==='three'){
+ try{THREE=await import('https://unpkg.com/three@0.160.0/build/three.module.js');}catch(e){console.warn('Using local renderer',e);}
+}
+
+const $=id=>document.getElementById(id);
+const clamp=(v,a,b)=>v<a?a:(v>b?b:v);
+const lerp=(a,b,t)=>a+(b-a)*t;
+const ss=t=>t*t*(3-2*t);
+function h3(x,y,z){const s=Math.sin(x*127.1+y*311.7+z*74.7)*43758.5453123;return s-Math.floor(s);}
+function n3(x,y,z){
+  const xi=Math.floor(x),yi=Math.floor(y),zi=Math.floor(z);
+  const xf=x-xi,yf=y-yi,zf=z-zi,u=ss(xf),v=ss(yf),w=ss(zf);
+  const a00=h3(xi,yi,zi),a10=h3(xi+1,yi,zi),a01=h3(xi,yi+1,zi),a11=h3(xi+1,yi+1,zi);
+  const b00=h3(xi,yi,zi+1),b10=h3(xi+1,yi,zi+1),b01=h3(xi,yi+1,zi+1),b11=h3(xi+1,yi+1,zi+1);
+  const x00=a00+(a10-a00)*u,x10=a01+(a11-a01)*u,x01=b00+(b10-b00)*u,x11=b01+(b11-b01)*u;
+  const y0=x00+(x10-x00)*v,y1=x01+(x11-x01)*v;
+  return y0+(y1-y0)*w;
+}
+function fbm(x,y,z,o){let a=.5,f=1,s=0;for(let i=0;i<o;i++){s+=a*n3(x*f,y*f,z*f);f*=2.03;a*=.5;}return s;}
+function rng(s){let a=s|0;return()=>{a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);
+  t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+let tT=0;
+function toast(m){const t=$('toast');t.textContent=m;t.classList.add('show');
+  clearTimeout(tT);tT=setTimeout(()=>t.classList.remove('show'),2100);}
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ── grid (allocated per resolution) ──────────────────── */
+let NX,NY,NZ,CX,CY,CZ,CS,MINX,MINZ,WX,WY,WZ;
+let field,tintC,tintA,hMap,cellV;
+const RES={fast:.9,standard:.6,fine:.45};
+function configure(res){
+  CS=RES[res]||RES.standard;
+  NX=Math.round(40.2/CS); NZ=NX; NY=Math.round(24/CS);
+  CX=NX-1; CY=NY-1; CZ=NZ-1;
+  MINX=-NX*CS/2; MINZ=-NZ*CS/2; WX=NX*CS; WY=NY*CS; WZ=NZ*CS;
+  field=new Float32Array(NX*NY*NZ);
+  tintC=new Float32Array(NX*NY*NZ*3);
+  tintA=new Float32Array(NX*NY*NZ);
+  hMap=new Float32Array(NX*NZ);
+  cellV=new Int32Array(CX*CY*CZ);
+}
+const zi=(x,y,z)=>x+NX*(y+NY*z);
+
+/* ── archetypes ─────────────────────────────────────── */
+const ARCH={
+ maya:{r:2.3,d:10,b:0,c:0,w:1,x:0,sb:14,sa:4.2,lab:'MAYA BAY · THAILAND',pal:{rock:'#8d8c7b',mineral:'#f7edda',grass:'#426c29',soil:'#9e956c'}},
+ kailash:{r:2.3,d:10,b:0,c:0,w:0,x:0,sb:14,sa:4.2,lab:'MOUNT KAILASH · ARTISTIC',pal:{rock:'#554e49',mineral:'#f0f3f2',grass:'#82756a',soil:'#76675a'}},
+  river:{r:3.1,d:10,b:2,c:2,w:.85,x:1,sb:13.5,sa:5.0,lab:'RIVER CAVE',
+    pal:{rock:'#8b8274',mineral:'#d8d4c4',grass:'#3f5c33',soil:'#6a5540'}},
+  dry:{r:2.3,d:13,b:3,c:2,w:0,x:1,sb:14,sa:4.2,lab:'DRY LIMESTONE',
+    pal:{rock:'#9a8c77',mineral:'#e6ddc6',grass:'#5c6b3a',soil:'#7a6349'}},
+  ice:{r:2.5,d:8,b:1,c:1,w:.25,x:0,sb:13,sa:3.6,lab:'ICE CAVE',
+    pal:{rock:'#9fb4c4',mineral:'#eaf6ff',grass:'#a8c0cf',soil:'#7d93a4'}},
+  lava:{r:2.4,d:6,b:1,c:1,w:0,x:0,sb:13,sa:3.0,lab:'LAVA TUBE',
+    pal:{rock:'#5b5350',mineral:'#a2938a',grass:'#4d5a3a',soil:'#3f3833'}},
+  sea:{r:2.7,d:4,b:1,c:1,w:1,x:0,sb:11,sa:2.6,lab:'SEA CAVE',
+    pal:{rock:'#7e7f7a',mineral:'#cfd4d0',grass:'#4a6640',soil:'#5d584c'}},
+  slot:{r:1.5,d:9,b:0,c:0,w:0,x:0,sb:15,sa:3.2,lab:'SLOT CANYON',
+    pal:{rock:'#b3724a',mineral:'#e3b58a',grass:'#8a6f45',soil:'#9c6a44'}},
+  cenote:{r:3.3,d:6,b:1,c:2,w:1,x:0,sb:13,sa:2.2,lab:'CENOTE',
+    pal:{rock:'#9d9384',mineral:'#dcd6c6',grass:'#33603a',soil:'#5b5442'}},
+  shaft:{r:1.9,d:16,b:2,c:1,w:.2,x:0,sb:14,sa:4.6,lab:'ALPINE SHAFT',
+    pal:{rock:'#877d6f',mineral:'#cfc8b8',grass:'#4c5f3a',soil:'#655846'}}
+};
+const KB=[
+ {arch:'maya',k:['maya bay','maya','phi phi leh','ao maya','อ่าวมาหยา'],n:'Maya Bay, Thailand',t:['Ko Phi Phi Leh, Krabi · reference-inspired coastal karst.','A crescent of pale sand, enclosed by steep vegetated limestone cliffs.','Turquoise shallows grade into the deeper Andaman Sea.','Artistic scaled model; not surveyed topography or bathymetry.']},
+ {arch:'kailash',k:['kailash','kailasa','kailasha','kang rinpoche'],n:'Mount Kailash / Kang Rinpoche',t:['Artistic pyramidal mountain relief, dark rock bands and snow gullies.','Scaled procedural terrain, not measured elevations.','No invented cave network.']},
+ {arch:'river',k:['son doong','phong nha','vietnam','kẻ bàng','ke bang','river cave','hang'],
+  n:'Sơn Đoòng / Phong Nha, Vietnam',
+  t:['Giant river cave in Devonian limestone; trunks over 100 m tall.',
+     'Monsoon-fed underground river, dry-season sumps.',
+     'Collapsed doline entrances; jungle in the daylight zone.',
+     'Huge calcite columns, rimstone pools, cave pearls.']},
+ {arch:'dry',k:['carlsbad','guadalupe','new mexico','big room'],
+  n:'Carlsbad Caverns, New Mexico',
+  t:['Sulfuric-acid dissolution in Capitan limestone.',
+     '"Big Room" ≈1.2 km long, 190 m wide, 110 m high.',
+     'Very dry interior; gypsum blocks, popcorn.','Stable ~13 °C year round.']},
+ {arch:'ice',k:['eisriesenwelt','ice cave','austria','werfen','frozen','glacier'],
+  n:'Eisriesenwelt, Austria',
+  t:['Dynamic ice cave in Tennen Mountains limestone.',
+     'Chimney effect freezes winter meltwater.',
+     '42 km mapped; the visitor section has ice ramparts.',
+     'Pale blue ice floors and frozen waterfalls.']},
+ {arch:'lava',k:['kazumura','lava tube','hawaii','basalt','volcanic','lava'],
+  n:'Kazumura lava tube, Hawaii',
+  t:['Basaltic lava tube, ~65 km, longest known.',
+     'Near-circular 6–12 m bore, glassy walls, lava benches.',
+     'Skylights and tube-in-tube stacking.','Near-black basalt, no speleothems.']},
+ {arch:'sea',k:['fingal','sea cave','scotland','staffa','basalt column','coast'],
+  n:"Fingal's Cave, Staffa",
+  t:['Sea cave in Paleocene basalt columns.',
+     '69 m deep, ~20 m high, flooded at high tide.',
+     'Hexagonal columnar jointing forms the walls.','Wave-cut floor, green water.']},
+ {arch:'slot',k:['antelope','slot canyon','arizona','sandstone','navajo','desert'],
+  n:'Antelope Canyon, Arizona',
+  t:['Navajo sandstone slot cut by flash floods.',
+     'Passages 1–6 m wide, 30+ m deep.','Light beams at midday.',
+     'Warm red sandstone, sand floor.']},
+ {arch:'cenote',k:['cenote','yucatan','yucatán','dos ojos','mexico','jungle'],
+  n:'Cenote Dos Ojos, Yucatán',
+  t:['Flooded collapse doline in platform limestone.',
+     'Water depth ~10 m, huge submerged chambers.',
+     'Jungle roots through the ceiling; green light.',
+     'Extremely clear water with haloclines.']},
+ {arch:'shaft',k:['gaping gill','shaft','yorkshire','pothole','vertical','alpine','mountain'],
+  n:'Gaping Gill, Yorkshire',
+  t:['98 m free-hanging waterfall shaft into a huge chamber.',
+     'Main Chamber ~145 m long, 25 m high.',
+     'Stream sinks on the moor, resurges 1 km away.','Cold, wet, strongly draughting.']}
+];
+const DEFAULT={name:'Untitled karst',seed:1337,arch:'dry',res:'standard',
+  surface:{base:14,amp:4.2},
+  cave:{trunkR:2.3,depth:13,branches:3,chambers:2,water:0,crystals:1},
+  palette:{rock:'#9a8c77',mineral:'#e6ddc6',grass:'#5c6b3a',soil:'#7a6349'}};
+let recipe=JSON.parse(JSON.stringify(DEFAULT));
+
+function archRecipe(k,seed){
+  const a=ARCH[k]||ARCH.dry;
+  return {name:a.lab,seed:seed,arch:k,res:'standard',surface:{base:a.sb,amp:a.sa},
+    cave:{trunkR:a.r,depth:a.d,branches:a.b,chambers:a.c,water:a.w,crystals:a.x},
+    palette:Object.assign({},a.pal)};
+}
+function normRecipe(r){
+  const o=JSON.parse(JSON.stringify(DEFAULT));
+  if(!r||typeof r!=='object') return o;
+  o.name=String(r.name||o.name).slice(0,64);
+  o.seed=Math.floor(clamp(Number.isFinite(Number(r.seed))?Number(r.seed):1337,0,999999));
+  o.arch=ARCH[r.arch]?r.arch:'dry';
+  o.res=RES[r.res]?r.res:'standard';
+  const s=r.surface||{},c=r.cave||{},p=r.palette||{};
+  o.surface.base=clamp(Number(s.base)||14,5,22);
+  o.surface.amp=clamp(Number.isFinite(Number(s.amp))?Number(s.amp):4,0,8);
+  o.cave.trunkR=clamp(Number(c.trunkR)||2.3,.9,4.5);
+  o.cave.depth=clamp(Number(c.depth)||12,3,20);
+  o.cave.branches=Math.round(clamp(Number(c.branches)||0,0,4));
+  o.cave.chambers=Math.round(clamp(Number(c.chambers)||0,0,3));
+  o.cave.water=clamp(Number(c.water)||0,0,1);
+  o.cave.crystals=c.crystals?1:0;
+  for(const k of ['rock','mineral','grass','soil']){
+    const v=p[k];
+    o.palette[k]=(typeof v==='string'&&/^#[0-9a-fA-F]{6}$/.test(v))?v:o.palette[k];
+  }
+  return o;
+}
+
+/* ── terrain & cave network ─────────────────────────── */
+let caves={segs:[],spheres:[],trunk:[],cum:[],waterY:null,entry:[0,0,0],len:1};
+
+function kailashH(x,z,R){
+ const a=Math.atan2(z,x),sd=R.seed*.00073;
+ const xx=x+.35*Math.sin(z*.24)-.25,zz=z+.4*Math.sin(x*.19)+.4;
+ const p=3.0;let r=Math.pow(Math.pow(Math.abs(xx)*1.02,p)+Math.pow(Math.abs(zz)*.97,p),1/p);
+ r*=.93*(1+.045*Math.sin(a*5+.3)+.055*Math.cos(a*3-.7)+.032*Math.sin(a*9));
+ const prof=[[0,30.5],[1.8,29.2],[4.5,25.9],[7.1,22.2],[8.5,19.9],[9.4,17.6],[10.5,14.2],[11.8,10.5],[13.5,8.0],[16.0,5.9],[20.5,3.8],[31,3.1]];
+ let h=3.1;for(let i=1;i<prof.length;i++)if(r<=prof[i][0]){const [ra,ha]=prof[i-1],[rb,hb]=prof[i];h=lerp(ha,hb,clamp((r-ra)/(rb-ra),0,1));break;}
+ const shoulder=clamp((r-1.5)/3,0,1)*clamp((19-r)/7,0,1);
+ const ripple= .32*Math.sin(h*2.35+.28*Math.sin(x*.4)+.16*Math.cos(z*.6))+.15*Math.sin(h*5.2);
+ const rock=(fbm(x*.26+sd,4.2,z*.26,4)-.47)*2.1+(fbm(x*.78,7.4,z*.78,3)-.47)*.65;
+ const gul=.48*Math.pow(.5+.5*Math.sin(a*11+Math.sin(r*.34)*.7),8)+.36*Math.pow(.5+.5*Math.cos(a*7-.45),10);
+ const south=z>0?1.65*Math.exp(-Math.pow((x-.3-.08*z)/(.42+.028*z),2))*clamp((r-1)/3,0,1)*clamp((15-r)/4,0,1):0;
+ const north=z<0?.72*Math.exp(-Math.pow((x+1.3+.11*z)/.7,2))*shoulder:0;
+ const foothill=(Math.exp(-((x+17)**2/42+(z+12)**2/23))*3.4+Math.exp(-((x-17)**2/28+(z-9)**2/38))*2.8+Math.exp(-((x+11)**2/65+(z-18)**2/16))*1.8)*clamp((r-10)/6,0,1);
+ return clamp(0.79*(h+shoulder*(ripple+rock-gul)-south-north+foothill+(fbm(x*.16,2.2,z*.16,3)-.45)*.65)+.65,2.2,WY-3);
+}
+const MAYA_SEA=5.2;
+function mayaH(x,z,R){
+ const seed=R.seed*.0017, n=fbm(x*.26+seed,3.2,z*.26,4)-.45;
+ // Open mouth at +Z; curved inner beach to the rear of the cove.
+ const shore=-9.0+.019*x*x;
+ let h=clamp(MAYA_SEA+(shore-z)*(z<shore?.55:.19)-Math.max(0,z-7)*.13,1.05,7.0)+n*.28;
+ // Overlapping steep, irregular limestone towers and forested saddles.
+ const towers=[[-12.8,6.0,5.3,6.2,18.7],[-15.2,-1.5,4.9,7.5,20.9],[-14.8,-8.8,5.8,7,19.0],[-10.5,-15,6.6,5.8,18.8],[-3.8,-16.8,6.5,4.4,12.8],[4.5,-16,5.8,5.1,14.6],[11.5,-12.9,6.5,6.3,21],[15.0,-5.7,5.1,7.5,22.0],[14.0,2.4,5.7,6.1,20.7],[10.8,7.4,5.0,5.5,19.6]];
+ for(let i=0;i<towers.length;i++){
+  const [cx,cz,rx,rz,peak]=towers[i],dx=(x-cx)/rx,dz=(z-cz)/rz,a=Math.atan2(dz,dx);
+  let r=Math.hypot(dx,dz)*(1+.055*Math.sin(a*5+i)+.04*Math.cos(a*9-i)+n*.17);
+  if(r>1.24)continue;
+  const top=peak-3.4*r*r+1.15*Math.sin(a*3+i)*r;
+  const wall=ss(clamp((1.08-r)/.28,0,1));
+  const flutes=(.54*Math.sin(a*19+i)+.25*Math.cos(a*31-i)+n*2.5)*wall;
+  h=Math.max(h,lerp(4.8,top+flutes,wall));
+ }
+ // Low lush coastal woodland behind the main beach.
+ const grove=7.25+2.0*Math.exp(-((x+1)**2/75+(z+15.5)**2/7)) + n*1.25;
+ if(z<shore-3.0)h=Math.max(h,lerp(6.5,grove,ss(clamp((shore-3-z)/2.2,0,1))));
+ return clamp(h,1.05,WY-2.1);
+}
+function terrainH(x,z,R){
+ if(R.arch==='maya')return mayaH(x,z,R);
+ if(R.arch==='kailash')return kailashH(x,z,R);
+  const sd=R.seed*.017;
+  let h=R.surface.base+(fbm(x*.042+sd,3.1,z*.042-1.7,5)-.47)*R.surface.amp*2.1;
+  h+=(fbm(x*.15,7.7,z*.15,2)-.47)*R.surface.amp*.45;
+  return clamp(h,3,WY-4);
+}
+function distSeg(px,py,pz,a,b){
+  const ax=b[0]-a[0],ay=b[1]-a[1],az=b[2]-a[2],l2=ax*ax+ay*ay+az*az||1e-6;
+  let t=((px-a[0])*ax+(py-a[1])*ay+(pz-a[2])*az)/l2; t=clamp(t,0,1);
+  const dx=px-(a[0]+ax*t),dy=py-(a[1]+ay*t),dz=pz-(a[2]+az*t);
+  return {d:Math.sqrt(dx*dx+dy*dy+dz*dz),t:t};
+}
+
+function genCaves(R){
+ if(R.arch==='maya')return {segs:[],spheres:[],trunk:[],cum:[],waterY:R.cave.water?MAYA_SEA:null,entry:[0,5.2,0],len:0};
+ if(R.arch==='kailash')return {segs:[],spheres:[],trunk:[],cum:[],waterY:null,entry:[0,20,0],len:0};
+  const r=rng(R.seed*7919+17),segs=[],spheres=[],trunk=[],cum=[];
+  const ex=(r()-.5)*WX*.30, ez=(r()-.5)*WZ*.30, eh=terrainH(ex,ez,R);
+  const push=(x,y,z,rad)=>{
+    trunk.push([x,y,z,rad]);
+    cum.push(trunk.length>1?cum[cum.length-1]+Math.hypot(
+      x-trunk[trunk.length-2][0],y-trunk[trunk.length-2][1],z-trunk[trunk.length-2][2]):0);
+  };
+  segs.push({a:[ex,eh+1.2,ez],b:[ex,eh-6,ez],ra:1.55,rb:2.0});
+  push(ex,eh+1.2,ez,1.55); push(ex,eh-6,ez,2.0);
+
+  let px=ex,py=eh-6,pz=ez,ang=r()*6.283;
+  const n=Math.round(13+r()*7);
+  for(let i=0;i<n;i++){
+    ang+=(r()-.5)*1.7;
+    const len=2.4+r()*2.6;
+    const nx=clamp(px+Math.cos(ang)*len,-WX/2+4.5,WX/2-4.5);
+    const nz=clamp(pz+Math.sin(ang)*len,-WZ/2+4.5,WZ/2-4.5);
+    const ny=clamp(py-(.2+r()*.75)*(R.cave.depth/10),Math.max(1.7,eh-R.cave.depth),eh-2.5);
+    const rad=R.cave.trunkR*(.82+r()*.42)*(1+.18*Math.sin(i*.8));
+    segs.push({a:[px,py,pz],b:[nx,ny,nz],ra:rad,rb:rad});
+    push(nx,ny,nz,rad);
+    px=nx;py=ny;pz=nz;
+  }
+  for(let k=0;k<R.cave.chambers;k++){
+    const s=segs[2+Math.floor(r()*Math.max(1,segs.length-3))];
+    spheres.push({p:[s.a[0]+(r()-.5)*2,s.a[1],s.a[2]+(r()-.5)*2],r:R.cave.trunkR*(1.5+r()*.7)});
+  }
+  for(let bi=0;bi<R.cave.branches;bi++){
+    const s=segs[3+Math.floor(r()*Math.max(1,segs.length-4))];
+    let bx=s.a[0],by=s.a[1],bz=s.a[2],ba=r()*6.283;
+    for(let i=0;i<5;i++){
+      ba+=(r()-.5)*1.4;
+      const len=2.2+r()*2.0;
+      const nx=clamp(bx+Math.cos(ba)*len,-WX/2+4,WX/2-4);
+      const nz=clamp(bz+Math.sin(ba)*len,-WZ/2+4,WZ/2-4);
+      const ny=clamp(by-(.1+r()*.5),3,by+1.2);
+      const rad=R.cave.trunkR*(.55+r()*.3);
+      segs.push({a:[bx,by,bz],b:[nx,ny,nz],ra:rad,rb:rad});
+      bx=nx;by=ny;bz=nz;
+    }
+  }
+  let minY=1e9;
+  for(const s of segs) minY=Math.min(minY,s.a[1],s.b[1]);
+  return {segs,spheres,trunk,cum,
+    waterY:R.cave.water>0?minY+R.cave.water*2.2:null,
+    entry:[ex,eh,ez],len:cum[cum.length-1]||1};
+}
+
+function buildField(R){
+  for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++) hMap[x+z*NX]=terrainH(MINX+x*CS,MINZ+z*CS,R);
+  for(let z=0;z<NZ;z++)for(let y=0;y<NY;y++){
+    const wy=y*CS;
+    for(let x=0;x<NX;x++)
+      field[zi(x,y,z)]=(hMap[x+z*NX]-wy)*.92+(fbm(x*.085,y*.085,z*.085,3)-.47)*(R.arch==='maya'?.28:1);
+  }
+  caves=genCaves(R);
+  for(const s of caves.segs){
+    const mx=Math.max(s.ra,s.rb);
+    const x0=Math.max(0,Math.floor((Math.min(s.a[0],s.b[0])-mx-MINX)/CS));
+    const x1=Math.min(NX-1,Math.ceil((Math.max(s.a[0],s.b[0])+mx-MINX)/CS));
+    const y0=Math.max(0,Math.floor((Math.min(s.a[1],s.b[1])-mx)/CS));
+    const y1=Math.min(NY-1,Math.ceil((Math.max(s.a[1],s.b[1])+mx)/CS));
+    const z0=Math.max(0,Math.floor((Math.min(s.a[2],s.b[2])-mx-MINZ)/CS));
+    const z1=Math.min(NZ-1,Math.ceil((Math.max(s.a[2],s.b[2])+mx-MINZ)/CS));
+    for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const q=distSeg(MINX+x*CS,y*CS,MINZ+z*CS,s.a,s.b);
+      const v=lerp(s.ra,s.rb,q.t)-q.d,i=zi(x,y,z);
+      if(v>0&&-v<field[i]) field[i]=-v;
+    }
+  }
+  for(const sp of caves.spheres){
+    const r=sp.r;
+    const x0=Math.max(0,Math.floor((sp.p[0]-r-MINX)/CS)),x1=Math.min(NX-1,Math.ceil((sp.p[0]+r-MINX)/CS));
+    const y0=Math.max(0,Math.floor((sp.p[1]-r)/CS)),y1=Math.min(NY-1,Math.ceil((sp.p[1]+r)/CS));
+    const z0=Math.max(0,Math.floor((sp.p[2]-r-MINZ)/CS)),z1=Math.min(NZ-1,Math.ceil((sp.p[2]+r-MINZ)/CS));
+    for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+      const dx=MINX+x*CS-sp.p[0],dy=y*CS-sp.p[1],dz=MINZ+z*CS-sp.p[2];
+      const v=r-Math.sqrt(dx*dx+dy*dy+dz*dz),i=zi(x,y,z);
+      if(v>0&&-v<field[i]) field[i]=-v;
+    }
+  }
+  for(let i=0;i<NX*NZ;i++) field[zi(i%NX,0,Math.floor(i/NX))]=2;
+  tintA.fill(0);
+}
+
+/* ── surface nets + cut faces ───────────────────────── */
+const CORN=[[0,0,0],[1,0,0],[0,1,0],[1,1,0],[0,0,1],[1,0,1],[0,1,1],[1,1,1]];
+const EDGE=[[0,1],[1,3],[3,2],[2,0],[4,5],[5,7],[7,6],[6,4],[0,4],[1,5],[3,7],[2,6]];
+const vals=new Float32Array(8);
+const cT=new THREE.Color(),cRock=new THREE.Color(),cMin=new THREE.Color(),
+      cGrs=new THREE.Color(),cSoil=new THREE.Color(),cCut=new THREE.Color();
+const cIdx=(x,y,z)=>(x<0||y<0||z<0||x>=CX||y>=CY||z>=CZ)?-1:cellV[x+CX*(y+CY*z)];
+
+let sectionEnabled=false,sectionPosition=0;
+function buildSurface(){
+  const ax=NX+2,ay=NY+2,az=NZ+2, bx=ax-1,by=ay-1,bz=az-1;
+  const cells=new Int32Array(bx*by*bz);cells.fill(-1);
+  const cv=(x,y,z)=>x<0||y<0||z<0||x>=bx||y>=by||z>=bz?-1:cells[x+bx*(y+by*z)];
+  const sample=(x,y,z)=>{const ix=clamp(x-1,0,NX-1),iy=clamp(y-1,0,NY-1),iz=clamp(z-1,0,NZ-1),raw=field[zi(ix,iy,iz)],v=sectionEnabled?Math.min(raw,sectionPosition-(MINX+ix*CS)):raw;return x===0||y===0||z===0||x===ax-1||y===ay-1||z===az-1?-Math.max(.001,Math.abs(v)):v;};
+  const P=[],N=[],C=[],I=[];
+  cRock.set(recipe.palette.rock); cMin.set(recipe.palette.mineral);
+  cGrs.set(recipe.palette.grass); cSoil.set(recipe.palette.soil);
+
+  for(let z=0;z<bz;z++)for(let y=0;y<by;y++)for(let x=0;x<bx;x++){
+    let mn=1e9,mx=-1e9;
+    for(let k=0;k<8;k++){
+      const c=CORN[k],v=sample(x+c[0],y+c[1],z+c[2]);
+      vals[k]=v; if(v<mn)mn=v; if(v>mx)mx=v;
+    }
+    if(mn>=0||mx<0) continue;
+    let sx=0,sy=0,sz=0,cnt=0;
+    for(let e=0;e<12;e++){
+      const a=EDGE[e][0],b=EDGE[e][1],va=vals[a],vb=vals[b];
+      if((va<0)===(vb<0)) continue;
+      const t=va/(va-vb),ca=CORN[a],cb=CORN[b];
+      sx+=ca[0]+(cb[0]-ca[0])*t; sy+=ca[1]+(cb[1]-ca[1])*t; sz+=ca[2]+(cb[2]-ca[2])*t; cnt++;
+    }
+    if(!cnt) continue;
+    const wx=(x-1+sx/cnt)*CS+MINX, wy=(y-1+sy/cnt)*CS, wz=(z-1+sz/cnt)*CS+MINZ;
+    let gx=(vals[1]+vals[3]+vals[5]+vals[7])-(vals[0]+vals[2]+vals[4]+vals[6]);
+    let gy=(vals[2]+vals[3]+vals[6]+vals[7])-(vals[0]+vals[1]+vals[4]+vals[5]);
+    let gz=(vals[4]+vals[5]+vals[6]+vals[7])-(vals[0]+vals[1]+vals[2]+vals[3]);
+    const gl=Math.hypot(gx,gy,gz)||1; gx=-gx/gl; gy=-gy/gl; gz=-gz/gl;
+
+    const gxf=clamp((wx-MINX)/CS,0,NX-1.001),gzf=clamp((wz-MINZ)/CS,0,NZ-1.001);
+    const ix=Math.floor(gxf),iz=Math.floor(gzf),fx=gxf-ix,fz=gzf-iz;
+    const h=lerp(lerp(hMap[ix+iz*NX],hMap[ix+1+iz*NX],fx),
+                 lerp(hMap[ix+(iz+1)*NX],hMap[ix+1+(iz+1)*NX],fx),fz);
+    const nv=fbm(wx*.55,wy*.55,wz*.55,3);
+    if(recipe.arch==='maya'){
+ const noise=fbm(wx*.88,wy*.69,wz*.88,4),streak=.5+.5*Math.sin(wx*5.1+wz*3.8+Math.sin(wy*.38)*.4);
+ const top=wy>h-1.1, slope=clamp(gy,0,1);
+ cT.copy(cRock).lerp(cSoil,clamp((noise-.35)*1.9,0,.6)).multiplyScalar(.64+.35*streak+.43*noise);
+ const green=top?clamp((slope-.12)*1.6+(noise-.40)*2.1,0,1)*clamp((wy-6.7)/2,0,1):0;
+ cT.lerp(new THREE.Color('#31541f').lerp(new THREE.Color('#83a43b'),clamp(noise*1.65-.22,0,1)),green);
+ if(top&&wy>MAYA_SEA-.35&&wy<7.35&&slope>.55)cT.lerp(cMin,clamp((7.45-wy)*1.1,0,1));
+ if(wy<MAYA_SEA)cT.lerp(new THREE.Color('#546c65'),.55);
+ if(wy<2.5&&!top)cT.multiplyScalar(.8);
+ }else if(recipe.arch==='kailash'){
+ const alt=wy/.65,rr=Math.hypot(wx,wz),a=Math.atan2(wz,wx),layer=.5+.5*Math.sin(alt*2.35+.28*Math.sin(wx*.4)),noise=fbm(wx*.7,wy*.8,wz*.7,3);
+ cT.copy(cRock).lerp(cSoil,clamp((19-alt)/14,0,.85)).multiplyScalar(.76+.30*layer+.24*noise);
+ const gully=Math.pow(.5+.5*Math.sin(a*11+Math.sin(rr*.34)*.7),12),snowline=clamp((alt-9)/8,0,1),cap=clamp((alt-21+(noise-.45)*4.5+gy*2.3)/3.9,0,1);
+ const south=wz>0?Math.exp(-Math.pow((wx-.3-.08*wz)/(.53+.03*wz),2)):0;
+ cT.lerp(cMin,clamp(Math.max(cap,Math.pow(layer,13)*snowline*.8,gully*snowline*.88,south*snowline*.92),0,1));
+ }else if(wy>h-1.3&&gy>.35){
+      cT.copy(cGrs).lerp(cSoil,clamp(nv*1.7-.25,0,1));
+      cT.lerp(cRock,clamp((1-gy)*2.2,0,1)*.5);
+    }else{
+      const depth=clamp((h-wy)/16,0,1);
+      cT.copy(cRock).lerp(cMin,clamp((nv-.46)*1.6,0,1)*.55);
+      cT.multiplyScalar((.98-.30*depth)*(.92+.16*nv));
+    }
+    const wi=zi(clamp(x-1,0,NX-1),clamp(y-1,0,NY-1),clamp(z-1,0,NZ-1));
+    if(tintA[wi]>0) cT.lerp(new THREE.Color(tintC[wi*3],tintC[wi*3+1],tintC[wi*3+2]),tintA[wi]*.85);
+    C.push(cT.r,cT.g,cT.b); N.push(gx,gy,gz); P.push(wx,wy,wz);
+    cells[x+bx*(y+by*z)]=P.length/3-1;
+  }
+
+  const face=(a,b,c,d,positive)=>{if(Math.min(a,b,c,d)<0)return;if(positive)I.push(a,b,c,a,c,d);else I.push(a,c,b,a,d,c);};
+  for(let z=0;z<az;z++)for(let y=0;y<ay;y++)for(let x=0;x<ax;x++){
+    const v=sample(x,y,z);
+    if(x<ax-1&&y>0&&z>0&&(v<0)!==(sample(x+1,y,z)<0))face(cv(x,y-1,z-1),cv(x,y,z-1),cv(x,y,z),cv(x,y-1,z),v>=0);
+    if(y<ay-1&&x>0&&z>0&&(v<0)!==(sample(x,y+1,z)<0))face(cv(x-1,y,z-1),cv(x-1,y,z),cv(x,y,z),cv(x,y,z-1),v>=0);
+    if(z<az-1&&x>0&&y>0&&(v<0)!==(sample(x,y,z+1)<0))face(cv(x-1,y-1,z),cv(x,y-1,z),cv(x,y,z),cv(x-1,y,z),v>=0);
+  }
+  return {pos:new Float32Array(P),nrm:new Float32Array(N),col:new Float32Array(C),
+          idx:new Uint32Array(I),verts:P.length/3,tris:I.length/3};
+}
+
+/* ── renderer ───────────────────────────────────────── */
+const renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true,preserveDrawingBuffer:true,
+  powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,1.7));
+renderer.setSize(window.innerWidth,window.innerHeight);
+renderer.outputColorSpace=THREE.SRGBColorSpace;
+renderer.toneMapping=THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure=1.06;
+renderer.shadowMap.enabled=true;
+renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+
+const scene=new THREE.Scene();
+scene.background=new THREE.Color(0x0d1116);
+scene.fog=new THREE.FogExp2(0x0f1419,.0042);
+const camera=new THREE.PerspectiveCamera(55,window.innerWidth/window.innerHeight,.05,600);
+camera.rotation.order='YXZ';
+
+scene.add(new THREE.HemisphereLight(0xa9c6e2,0x1e1712,.85));
+scene.add(new THREE.AmbientLight(0x46525e,.28));
+const sun=new THREE.DirectionalLight(0xfff0d6,2.6);
+sun.position.set(30,52,22); sun.castShadow=true;
+sun.shadow.mapSize.set(2048,2048);
+sun.shadow.camera.left=-26; sun.shadow.camera.right=26;
+sun.shadow.camera.top=26; sun.shadow.camera.bottom=-26;
+sun.shadow.camera.near=4; sun.shadow.camera.far=150;
+sun.shadow.bias=-0.0006; sun.shadow.normalBias=.05;
+sun.shadow.camera.updateProjectionMatrix();
+scene.add(sun,sun.target);
+
+scene.add(camera);
+const lamp=new THREE.SpotLight(0xfff0dc,70,34,.78,.6,1.6);
+lamp.position.set(0,0,.1); lamp.target.position.set(0,0,-1);
+camera.add(lamp,lamp.target); lamp.visible=false;
+
+const caveMat=new THREE.MeshStandardMaterial({vertexColors:true,roughness:.95,metalness:.02,
+  side:THREE.DoubleSide,shadowSide:THREE.FrontSide,flatShading:false});
+let mesh=null,geometry=null,waterMesh=null;
+
+function rebuild(){
+  const res=buildSurface();
+  if(geometry) geometry.dispose();
+  geometry=new THREE.BufferGeometry();
+  geometry.setAttribute('position',new THREE.BufferAttribute(res.pos,3));
+  geometry.setAttribute('normal',new THREE.BufferAttribute(res.nrm,3));
+  geometry.setAttribute('color',new THREE.BufferAttribute(res.col,3));
+  geometry.setIndex(new THREE.BufferAttribute(res.idx,1));
+  geometry.computeBoundingSphere();
+  if(!mesh){mesh=new THREE.Mesh(geometry,caveMat);mesh.castShadow=true;mesh.receiveShadow=true;scene.add(mesh);}
+  else mesh.geometry=geometry;
+  mesh.name=recipe.name;
+  $('sV').textContent=res.verts.toLocaleString();
+  $('sT').textContent=res.tris.toLocaleString();
+  $('sL').textContent=recipe.arch==='maya'?'coastal relief':recipe.arch==='kailash'?'relief':caves.len.toFixed(0)+' m';
+  if(recipe.arch==='maya')updateWater();
+  drawMap();
+}
+function mayaWaterColor(x,z,h){
+ const d=clamp((MAYA_SEA-h)/4.0,0,1),out=ss(clamp((z-6)/15,0,1));
+ const patch=fbm(x*.39,2.2,z*.39,4),rip=.5+.5*Math.sin(x*7.7+z*4.7+Math.sin(z*1.7)*2.0);
+ const c=new THREE.Color('#a9f3da').lerp(new THREE.Color('#0cb9b2'),ss(d));
+ c.lerp(new THREE.Color('#075b80'),out*.83).lerp(new THREE.Color('#086b79'),clamp((patch-.43)*2.4,0,.48)*(1-out*.4));
+ c.lerp(new THREE.Color('#dbf7ef'),clamp((.11-d)*2.2,0,.25)*rip).multiplyScalar(.98+.035*rip);
+ return c;
+}
+function makeMayaWater(){
+ const P=[],N=[],C=[],I=[],steps=160;
+ for(let j=0;j<=steps;j++)for(let i=0;i<=steps;i++){
+  const x=MINX+(NX-1)*CS*i/steps,z=MINZ+(NZ-1)*CS*j/steps;
+  const gx=clamp((x-MINX)/CS,0,NX-1.001),gz=clamp((z-MINZ)/CS,0,NZ-1.001),ix=Math.floor(gx),iz=Math.floor(gz),fx=gx-ix,fz=gz-iz;
+  const h=lerp(lerp(hMap[ix+iz*NX],hMap[ix+1+iz*NX],fx),lerp(hMap[ix+(iz+1)*NX],hMap[ix+1+(iz+1)*NX],fx),fz);
+  const c=mayaWaterColor(x,z,h);P.push(x,MAYA_SEA,z);N.push(0,1,0);C.push(c.r,c.g,c.b);
+ }
+ for(let j=0;j<steps;j++)for(let i=0;i<steps;i++){
+  const a=i+j*(steps+1),b=a+1,c=a+steps+1,d=c+1;
+  const x=(P[a*3]+P[d*3])*.5,z=(P[a*3+2]+P[d*3+2])*.5;
+  if(sectionEnabled&&x>sectionPosition)continue;
+  // Skip cells fully inside rock, but allow the water plane to meet shore naturally.
+  if(sdfAt(x,MAYA_SEA,z)>.9)continue;
+  I.push(a,c,b,b,c,d);
+ }
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(new Float32Array(P),3));g.setAttribute('normal',new THREE.BufferAttribute(new Float32Array(N),3));g.setAttribute('color',new THREE.BufferAttribute(new Float32Array(C),3));g.setIndex(new THREE.BufferAttribute(new Uint32Array(I),1));return g;
+}
+function updateWater(){
+  if(waterMesh){scene.remove(waterMesh);waterMesh.geometry.dispose();waterMesh.material.dispose();waterMesh=null;}
+  if(caves.waterY===null) return;
+  if(recipe.arch==='maya'){waterMesh=new THREE.Mesh(makeMayaWater(),new THREE.MeshStandardMaterial({vertexColors:true,roughness:.3,metalness:0,side:THREE.DoubleSide}));waterMesh.name='Maya Bay · sea surface';scene.add(waterMesh);return;}
+  const g=new THREE.PlaneGeometry(WX-.4,WZ-.4); g.rotateX(-Math.PI/2);
+  const m=new THREE.MeshStandardMaterial({color:0x103a44,emissive:0x07222b,roughness:.07,
+    metalness:.65,transparent:true,opacity:.88,side:THREE.DoubleSide});
+  waterMesh=new THREE.Mesh(g,m); waterMesh.position.y=caves.waterY; scene.add(waterMesh);
+}
+
+/* ── field queries ──────────────────────────────────── */
+function sdfAt(x,y,z){
+  const gx=(x-MINX)/CS,gy=y/CS,gz=(z-MINZ)/CS;
+  if(gx<0||gy<0||gz<0||gx>NX-1||gy>NY-1||gz>NZ-1) return -4;
+  const x0=Math.min(NX-2,Math.floor(gx)),y0=Math.min(NY-2,Math.floor(gy)),z0=Math.min(NZ-2,Math.floor(gz));
+  const fx=gx-x0,fy=gy-y0,fz=gz-z0,i=zi(x0,y0,z0);
+  const c000=field[i],c100=field[i+1],c010=field[i+NX],c110=field[i+NX+1];
+  const c001=field[i+NX*NY],c101=field[i+NX*NY+1],c011=field[i+NX*NY+NX],c111=field[i+NX*NY+NX+1];
+  const a00=c000+(c100-c000)*fx,a10=c010+(c110-c010)*fx;
+  const a01=c001+(c101-c001)*fx,a11=c011+(c111-c011)*fx;
+  const b0=a00+(a10-a00)*fy,b1=a01+(a11-a01)*fy;
+  return b0+(b1-b0)*fz;
+}
+function gradAt(x,y,z){
+  const e=.16;
+  const g=new THREE.Vector3(sdfAt(x+e,y,z)-sdfAt(x-e,y,z),
+    sdfAt(x,y+e,z)-sdfAt(x,y-e,z),sdfAt(x,y,z+e)-sdfAt(x,y,z-e));
+  return g.lengthSq()>1e-9?g.normalize():new THREE.Vector3(0,1,0);
+}
+const tp=new THREE.Vector3();
+function raycast(o,d,maxD){
+  let t=.14;
+  for(let i=0;i<1800&&t<maxD;i++){
+    tp.copy(o).addScaledVector(d,t);
+    const s=sdfAt(tp.x,tp.y,tp.z);
+    if(s>-.03) return {point:tp.clone(),normal:gradAt(tp.x,tp.y,tp.z).negate()};
+    t+=Math.max(.06,Math.min(CS*.65,Math.abs(s)*.7));
+  }
+  return null;
+}
+
+/* ── brushes ───────────────────────────────────────── */
+const TINTS=['#8f7d63','#6d6f76','#b58b62','#5f7350'];
+let tintIdx=0;
+function carveSphere(cx,cy,cz,r){
+  const x0=Math.max(1,Math.floor((cx-r-MINX)/CS)),x1=Math.min(NX-2,Math.ceil((cx+r-MINX)/CS));
+  const y0=Math.max(1,Math.floor((cy-r)/CS)),y1=Math.min(NY-2,Math.ceil((cy+r)/CS));
+  const z0=Math.max(1,Math.floor((cz-r-MINZ)/CS)),z1=Math.min(NZ-2,Math.ceil((cz+r-MINZ)/CS));
+  for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dx=MINX+x*CS-cx,dy=y*CS-cy,dz=MINZ+z*CS-cz;
+    const v=r-Math.sqrt(dx*dx+dy*dy+dz*dz),i=zi(x,y,z);
+    if(v>0&&-v<field[i]) field[i]=-v;
+  }
+}
+function bore(p,dir,len,r){
+  const n=Math.max(3,Math.ceil(len/(r*.55)));
+  for(let k=0;k<=n;k++){const t=(k/n)*len;carveSphere(p.x-dir.x*t,p.y-dir.y*t,p.z-dir.z*t,r);}
+}
+const vAt=(x,y,z)=>field[zi(clamp(x,0,NX-1),clamp(y,0,NY-1),clamp(z,0,NZ-1))];
+function applyBrush(tool,p,n,r,s,tint){
+  if(tool==='tunnel'){
+    bore(p,camera.getWorldDirection(new THREE.Vector3()),6.5,r*.62); return;
+  }
+  const x0=Math.max(1,Math.floor((p.x-r-MINX)/CS)),x1=Math.min(NX-2,Math.ceil((p.x+r-MINX)/CS));
+  const y0=Math.max(1,Math.floor((p.y-r)/CS)),y1=Math.min(NY-2,Math.ceil((p.y+r)/CS));
+  const z0=Math.max(1,Math.floor((p.z-r-MINZ)/CS)),z1=Math.min(NZ-2,Math.ceil((p.z+r-MINZ)/CS));
+  const amp=.5*s;
+  for(let z=z0;z<=z1;z++)for(let y=y0;y<=y1;y++)for(let x=x0;x<=x1;x++){
+    const dx=MINX+x*CS-p.x,dy=y*CS-p.y,dz=MINZ+z*CS-p.z;
+    const d=Math.sqrt(dx*dx+dy*dy+dz*dz);
+    if(d>r) continue;
+    let f=1-d/r; f*=f;
+    const i=zi(x,y,z);
+    if(tool==='smooth'){
+      const avg=(vAt(x,y,z)*2+vAt(x+1,y,z)+vAt(x-1,y,z)+vAt(x,y+1,z)
+        +vAt(x,y-1,z)+vAt(x,y,z+1)+vAt(x,y,z-1))/8;
+      field[i]=lerp(field[i],avg,f*s*.85);
+    }else if(tool==='flatten'){
+      field[i]=lerp(field[i],-(dx*n.x+dy*n.y+dz*n.z),f*s*.55);
+    }else if(tool==='paint'){
+      const c=new THREE.Color(tint||TINTS[tintIdx]);
+      tintC[i*3]=c.r; tintC[i*3+1]=c.g; tintC[i*3+2]=c.b;
+      tintA[i]=Math.max(tintA[i],clamp(f*s*1.4,0,1));
+    }else if(tool==='raise') field[i]+=f*amp;
+    else field[i]-=f*amp;
+  }
+}
+
+/* ── history ───────────────────────────────────────── */
+const undoStack=[],redoStack=[];
+const snapshot=()=>({field:field.slice(),tintC:tintC.slice(),tintA:tintA.slice(),log:log.slice()});
+function historyUI(){$('bUndo').disabled=!undoStack.length;$('bRedo').disabled=!redoStack.length;}
+function pushUndo(){undoStack.push(snapshot());if(undoStack.length>5)undoStack.shift();redoStack.length=0;historyUI();}
+function restoreSnapshot(s){field=s.field;tintC=s.tintC;tintA=s.tintA;log.length=0;log.push(...s.log);dirty=false;rebuild();historyUI();}
+function doUndo(){if(!undoStack.length)return;redoStack.push(snapshot());restoreSnapshot(undoStack.pop());toast('UNDO');}
+function doRedo(){if(!redoStack.length)return;undoStack.push(snapshot());restoreSnapshot(redoStack.pop());toast('REDO');}
+
+/* ── path ──────────────────────────────────────────── */
+function pathAt(d){
+  const tr=caves.trunk,cum=caves.cum;
+  if(tr.length<2) return null;
+  d=clamp(d,0,cum[cum.length-1]);
+  let i=1;
+  while(i<cum.length-1&&cum[i]<d) i++;
+  const a=tr[i-1],b=tr[i],seg=cum[i]-cum[i-1]||1e-6,t=clamp((d-cum[i-1])/seg,0,1);
+  const p=new THREE.Vector3(lerp(a[0],b[0],t),lerp(a[1],b[1],t),lerp(a[2],b[2],t));
+  const tan=new THREE.Vector3(b[0]-a[0],b[1]-a[1],b[2]-a[2]).normalize();
+  let up=new THREE.Vector3(0,1,0); up.addScaledVector(tan,-tan.dot(up));
+  if(up.lengthSq()<.02) up=new THREE.Vector3(1,0,0).addScaledVector(tan,-tan.x);
+  up.normalize();
+  return {p,tan,up,right:new THREE.Vector3().crossVectors(tan,up).normalize(),
+    r:lerp(a[3],b[3],t)};
+}
+function pathPoint(d,angle,frac){
+  const s=pathAt(d); if(!s) return null;
+  const rad=angle*Math.PI/180;
+  const dir=s.up.clone().multiplyScalar(Math.cos(rad)).addScaledVector(s.right,Math.sin(rad));
+  return {point:s.p.clone().addScaledVector(dir,s.r*(frac===undefined?.85:frac)),normal:dir,r:s.r};
+}
+
+/* ── camera ────────────────────────────────────────── */
+const orbit={az:.85,el:.5,dist:70,target:new THREE.Vector3(0,9.5,0)};
+let mode='surface';
+const flyPos=new THREE.Vector3();
+let flyYaw=0,flyPitch=-.22;
+const keys=new Set();
+function setMode(m){
+  mode=m;
+  document.body.classList.toggle('inside',m==='inside');
+  lamp.visible=(m==='inside');
+  $('hint').classList.toggle('show',m==='inside');
+  ['bSurf','bIn','bFly'].forEach((id,i)=>$(id).classList.toggle('on',['surface','inside','fly'][i]===m));
+  if(['kailash','maya'].includes(recipe.arch)&&m==='inside'){toast('THIS RELIEF HAS NO GENERATED CAVE');setMode('surface');return;}
+  if(m!=='surface'&&sectionEnabled)setSection(false);
+  if(m!=='surface'){
+    const s=pathAt(caves.len*.14);
+    flyPos.copy(s?s.p:new THREE.Vector3(0,22,24));
+    for(let i=0;i<140&&sdfAt(flyPos.x,flyPos.y,flyPos.z)>-.6;i++) flyPos.y+=.18;
+    flyYaw=Math.atan2(-(s?s.tan.x:0),-(s?s.tan.z:-1));
+    flyPitch=s?Math.asin(clamp(s.tan.y,-1,1)):-.2;
+  }
+  if(document.pointerLockElement) document.exitPointerLock();
+}
+function updateCamera(dt){
+  if(mode==='surface'){
+    const ce=Math.cos(orbit.el),se=Math.sin(orbit.el);
+    camera.position.set(orbit.target.x+Math.cos(orbit.az)*ce*orbit.dist,
+      orbit.target.y+se*orbit.dist,orbit.target.z+Math.sin(orbit.az)*ce*orbit.dist);
+    camera.lookAt(orbit.target); return;
+  }
+  const f=new THREE.Vector3(-Math.sin(flyYaw),0,-Math.cos(flyYaw));
+  const rt=new THREE.Vector3(Math.cos(flyYaw),0,-Math.sin(flyYaw));
+  const mv=new THREE.Vector3();
+  if(keys.has('KeyW')||keys.has('ArrowUp')) mv.add(f);
+  if(keys.has('KeyS')||keys.has('ArrowDown')) mv.sub(f);
+  if(keys.has('KeyD')||keys.has('ArrowRight')) mv.add(rt);
+  if(keys.has('KeyA')||keys.has('ArrowLeft')) mv.sub(rt);
+  if(mv.lengthSq()>0) flyPos.addScaledVector(mv.normalize(),(keys.has('ShiftLeft')?16:7.5)*dt);
+  flyPos.y+=((keys.has('ShiftLeft')?1:0)-(keys.has('ControlLeft')?1:0))*7.5*dt;
+  if(mode==='inside'){
+    for(let k=0;k<3;k++){
+      const s=sdfAt(flyPos.x,flyPos.y,flyPos.z);
+      if(s<-.55) break;
+      flyPos.addScaledVector(gradAt(flyPos.x,flyPos.y,flyPos.z),-(s+.5)*.9);
+    }
+  }
+  flyPos.y=Math.max(.5,flyPos.y);
+  camera.position.copy(flyPos);
+  camera.rotation.set(flyPitch,flyYaw,0);
+}
+
+/* ── cursor ────────────────────────────────────────── */
+const ring=new THREE.Mesh(new THREE.RingGeometry(.93,1,44),
+  new THREE.MeshBasicMaterial({color:0xffc987,transparent:true,opacity:.92,
+    side:THREE.DoubleSide,depthTest:false}));
+ring.renderOrder=999; ring.visible=false; scene.add(ring);
+const ray=new THREE.Raycaster(),ndc=new THREE.Vector2();
+let hover=null;
+function updateHover(){
+  if(mode!=='surface') ndc.set(0,0);
+  ray.setFromCamera(ndc,camera);
+  hover=raycast(ray.ray.origin,ray.ray.direction,140);
+  if(hover){
+    ring.visible=editing&&!document.body.classList.contains('viewer');
+    ring.position.copy(hover.point).addScaledVector(hover.normal,.05);
+    ring.quaternion.setFromUnitVectors(new THREE.Vector3(0,0,1),hover.normal);
+    ring.scale.setScalar(BRUSH.r);
+  }else ring.visible=false;
+}
+
+/* ── stroke ────────────────────────────────────────── */
+const BRUSH={tool:'raise',r:1.2,s:.6};
+const log=[];
+let sculpting=false,orbiting=false,dirty=false,lastBuild=0,lastX=0,lastY=0;
+
+function strokeAt(){
+  if(!hover) return;
+  const p=hover.point.clone(),n=hover.normal.clone();
+  applyBrush(BRUSH.tool,p,n,BRUSH.r,BRUSH.s,TINTS[tintIdx]);
+  if(BRUSH.tool==='tunnel')
+    log.push({t:'tunnel',p:[p.x,p.y,p.z],d:camera.getWorldDirection(new THREE.Vector3()).toArray(),
+      r:BRUSH.r,s:BRUSH.s});
+  else log.push({t:BRUSH.tool,p:p.toArray(),n:n.toArray(),r:BRUSH.r,s:BRUSH.s,tint:TINTS[tintIdx]});
+  dirty=true;
+}
+function applyStrokeObj(s){
+  const p=new THREE.Vector3().fromArray(s.p);
+  if(s.t==='tunnel') bore(p,new THREE.Vector3().fromArray(s.d||[0,-1,0]),6.5,s.r*.62);
+  else applyBrush(s.t,p,new THREE.Vector3().fromArray(s.n||[0,1,0]),s.r,s.s,s.tint);
+}
+
+/* ── generate ──────────────────────────────────────── */
+function frameScene(){orbit.target.set(0,recipe.arch==='maya'?8:WY*.40,recipe.arch==='maya'?-1:0);orbit.dist=recipe.arch==='maya'?68:82;orbit.az=recipe.arch==='maya'?1.43:.85;orbit.el=recipe.arch==='maya'?.84:.5;}
+function generate(R,keepCam){
+  recipe=normRecipe(R);sectionEnabled=false;syncSection();
+  configure(recipe.res);
+  buildField(recipe); rebuild(); updateWater();
+  log.length=0; undoStack.length=0; redoStack.length=0;historyUI();dirty=false;
+  $('plan').value='';
+  $('res').value=recipe.res;syncParams();
+  if(!keepCam){frameScene();}
+ setMode('surface');
+  syncUI();
+}
+function regenerate(){
+  const keep=$('keep').checked?log.slice():[];
+  generate(recipe,true);
+  for(const s of keep) applyStrokeObj(s);
+  log.length=0; log.push.apply(log,keep);
+  if(keep.length) rebuild();
+  toast(keep.length?'REGENERATED · '+keep.length+' EDITS KEPT':'REGENERATED');
+}
+
+/* ── research / AI ─────────────────────────────────── */
+let pending=null,briefName='';
+function research(q){
+  const s=(q||'').toLowerCase();
+  let best=null,score=0;
+  for(const e of KB){let sc=0;for(const k of e.k) if(s.indexOf(k)>=0) sc+=k.length;
+    if(sc>score){score=sc;best=e;}}
+  let arch=best?best.arch:'dry';
+  if(!best){
+    if(/ice|glacier|frozen|snow/.test(s)) arch='ice';
+    else if(/lava|volcan|basalt/.test(s)) arch='lava';
+    else if(/sea|coast|cliff|wave|staffa/.test(s)) arch='sea';
+    else if(/slot|canyon|desert|sandstone/.test(s)) arch='slot';
+    else if(/cenote|jungle|tropical|yucat/.test(s)) arch='cenote';
+    else if(/shaft|vertical|pothole|alpine/.test(s)) arch='shaft';
+    else if(/river|stream|resurgence/.test(s)) arch='river';
+  }
+  let sc=best?best.sc||1:1;
+  const nums=(q.match(/(\d+(?:\.\d+)?)\s*m\b/gi)||[]).map(x=>parseFloat(x));
+  if(nums.length) sc=clamp(Math.max.apply(null,nums)/120,.75,1.9);
+  const a=ARCH[arch],rec=archRecipe(arch,Math.floor(Math.random()*90000)+1000);
+  rec.name=best?best.n:(q||'Unnamed cave');
+  rec.cave.trunkR=clamp(a.r*sc,.9,4.4);
+  rec.cave.depth=clamp(a.d*(.85+sc*.15),3,19);
+  const notes=best?best.t:[
+    'No exact match in the offline knowledge base — nearest archetype is '+a.lab+'.',
+    'Parameters inferred from the geology keywords in your query.',
+    'Estimated passage radius '+rec.cave.trunkR.toFixed(1)+' m, depth '+rec.cave.depth.toFixed(0)+' m.'];
+  $('brief').innerHTML='<b>'+esc(rec.name)+'</b><br><span class="tag">'+a.lab+' · ⌀ '
+    +(rec.cave.trunkR*2).toFixed(1)+' m · depth '+rec.cave.depth.toFixed(0)+' m'
+    +(rec.cave.water>0?' · water':'')+(rec.cave.branches?' · '+rec.cave.branches+' branches':'')
+    +'</span><br>'+notes.map(x=>'· '+esc(x)).join('<br>');
+  pending=rec; briefName=rec.name;
+  return rec;
+}
+function promptText(){
+ const example={notes:"Reference-inspired procedural study; no surveyed geometry.",sources:[],recipe:{name:"My terrain",seed:1337,arch:"dry",res:"standard",surface:{base:14,amp:4.2},cave:{trunkR:2.3,depth:13,branches:3,chambers:2,water:0,crystals:0},palette:{rock:"#9a8c77",mineral:"#e6ddc6",grass:"#5c6b3a",soil:"#7a6349"}},strokes:[]};
+ return "Design a STRATA Studio 3 procedural scene for: "+($('loc').value||recipe.name)+". If you have web access, research real sources; otherwise state that research is unverified and leave sources empty. Do not invent survey data or citations. Return only a valid JSON object using this schema (replace example values):\n"+JSON.stringify(example,null,2)+"\nAllowed arch: "+Object.keys(ARCH).join(', ')+". res: fast, standard, fine. seed: integer 0–999999. surface.base 5–22, amp 0–8; cave.trunkR 0.9–4.5, depth 3–20, branches 0–4, chambers 0–3, water 0–1, crystals 0 or 1. Palette values are #RRGGBB. For Maya Bay or Kailash use arch maya or kailash; the terrain shape is preset-driven and cave geometry controls do not apply. Start with strokes:[] for terrain. For cave edits, each stroke may be {tool:'paint',distance:5,angle:90,radius:1.2,strength:0.5,repeat:1,tint:'#bca98e'} (use valid JSON double quotes). Distance is along the newly generated cave, angle 0 ceiling / 90 right / 180 floor / 270 left. Supported tools: raise, carve, smooth, flatten, paint, tunnel. For any scene, optional explicit p:[x,y,z] replaces distance/angle; coordinates are local model units, Y up, roughly X/Z -20 to 20 and Y 0 to 24. Use empty strokes if uncertain. Keep notes honest; sources must be real URLs. This app is not GIS or engineering survey software.";
+}
+async function askModel(){
+  const base=($('apiBase').value||'').replace(/\/+$/,'')||'https://api.openai.com/v1';
+  const key=($('apiKey').value||'').trim();
+  if(!key){toast('NO KEY — COPY THE BRIEF INSTEAD');return;}
+  if(!confirm('Send your API key and prompt directly to '+base+'? Only use a trusted HTTPS endpoint. Charges may apply. The copy/paste BRIEF workflow needs no key.'))return;
+  $('brief').innerHTML='<b>Researching…</b>';
+  try{
+    const res=await fetch(base+'/chat/completions',{method:'POST',
+      headers:{'Content-Type':'application/json','Authorization':'Bearer '+key},
+      body:JSON.stringify({model:$('apiModel').value.trim()||'gpt-4o-mini',temperature:.6,
+        response_format:{type:'json_object'},
+        messages:[{role:'system',content:promptText()},
+          {role:'user',content:'Location: '+($('loc').value||'limestone cave')}]})});
+    if(!res.ok) throw Error('HTTP '+res.status);
+    const data=await res.json();
+    const txt=((data.choices&&data.choices[0]&&data.choices[0].message.content)||'');
+    applyPlan(JSON.parse(txt.replace(/^```(json)?/i,'').replace(/```$/,'').trim()));
+  }catch(e){
+    $('brief').innerHTML='<b>Model call failed</b><br>· '+esc(String(e.message||e).slice(0,150))
+      +'<br>· Use BRIEF → paste JSON into the plan box → APPLY PLAN.';
+  }
+}
+function applyPlan(o){
+  if(!o||typeof o!=='object') throw Error('Plan must be a JSON object');
+  const rec=normRecipe(o.recipe||recipe);
+  generate(rec,false);
+  const ok=['raise','carve','smooth','flatten','paint','tunnel'];
+  let n=0;
+  for(const s of (Array.isArray(o.strokes)?o.strokes.slice(0,500):[])){
+    if(!s||typeof s!=='object')continue;const tool=ok.indexOf(s.tool)>=0?s.tool:null;
+    if(!tool) continue;
+    const d=clamp(Number(s.distance)||0,0,caves.len);
+    const ang=clamp(Number(s.angle)||0,0,360);
+    const r=clamp(Number(s.radius)||1.5,.3,6);
+    const st=clamp(Number(s.strength)||.6,0,1);
+    const rep=Math.round(clamp(Number(s.repeat)||1,1,8));
+    const hit=Array.isArray(s.p)&&s.p.length===3&&s.p.every(Number.isFinite)?{point:new THREE.Vector3().fromArray(s.p),normal:new THREE.Vector3(0,1,0)}:pathPoint(d,ang,.88);
+    if(!hit) continue;
+    for(let k=0;k<rep;k++){
+      const obj={t:tool,p:hit.point.toArray(),n:hit.normal.toArray(),r,s:st,tint:/^#[0-9a-f]{6}$/i.test(s.tint||'')?s.tint:TINTS[tintIdx]};
+      if(tool==='tunnel')obj.d=camera.getWorldDirection(new THREE.Vector3()).toArray();
+      applyStrokeObj(obj);log.push(obj);
+    }
+    n++;
+  }
+  rebuild(); updateWater();
+  $('brief').innerHTML='<b>'+esc(rec.name)+'</b><br><span class="tag">PLAN APPLIED · '
+    +(ARCH[rec.arch]||ARCH.dry).lab+' · '+n+' strokes</span><br>'
+    +esc(String(o.notes||'No notes supplied.')).slice(0,700).replace(/\n/g,'<br>')
+    +(Array.isArray(o.sources)&&o.sources.length?'<br>'+o.sources.filter(u=>typeof u==='string'&&/^https?:\/\//i.test(u)).slice(0,4).map(u=>
+      '<a style="color:#5fd8e8" target="_blank" rel="noopener noreferrer" href="'+esc(u)+'">'
+      +esc(String(u).replace(/^https?:\/\//,'').split('/')[0])+'</a>').join(' · '):'');
+  toast('PLAN APPLIED · '+n+' STROKES');
+  return rec;
+}
+
+/* ── UI ────────────────────────────────────────────── */
+function syncUI(){
+  document.querySelectorAll('[data-tool]').forEach(b=>
+    b.classList.toggle('on',b.getAttribute('data-tool')===BRUSH.tool));
+  $('bWater').classList.toggle('on',recipe.cave.water>0);
+}
+document.querySelectorAll('[data-tool]').forEach(b=>b.addEventListener('click',()=>{
+  BRUSH.tool=b.getAttribute('data-tool'); syncUI();}));
+$('rad').addEventListener('input',e=>{BRUSH.r=+e.target.value;$('vRad').textContent=BRUSH.r.toFixed(2)+' m';});
+$('str').addEventListener('input',e=>{BRUSH.s=+e.target.value;$('vStr').textContent=BRUSH.s.toFixed(2);});
+TINTS.forEach((c,i)=>{
+  const b=document.createElement('button'); b.style.background=c; b.title='Tint '+(i+1);
+  b.addEventListener('click',()=>{tintIdx=i;BRUSH.tool='paint';syncUI();
+    document.querySelectorAll('#sw button').forEach((x,k)=>x.classList.toggle('on',k===i));});
+  $('sw').append(b);
+});
+document.querySelectorAll('#sw button')[0].classList.add('on');
+
+$('bSurf').addEventListener('click',()=>setMode('surface'));
+$('bIn').addEventListener('click',()=>setMode('inside'));
+$('bFly').addEventListener('click',()=>setMode('fly'));
+$('bUndo').addEventListener('click',doUndo);
+$('bResearch').addEventListener('click',()=>{
+  const r=research($('loc').value); toast('BRIEF · '+(ARCH[r.arch]||ARCH.dry).lab);});
+$('bRandom').addEventListener('click',()=>{
+  const e=KB[Math.floor(Math.random()*KB.length)];
+  $('loc').value=e.n; research(e.n); toast('RESEARCHED '+e.n);});
+$('bSculpt').addEventListener('click',()=>{
+  if(!pending){toast('RESEARCH FIRST');return;}
+  generate(pending,false); toast('SCULPTED FROM BRIEF');});
+$('bSeed').addEventListener('click',()=>{
+  recipe.seed=Math.floor(Math.random()*99999); regenerate();});
+$('bApply').addEventListener('click',()=>{
+  try{applyPlan(JSON.parse($('plan').value.trim().replace(/^```(json)?/i,'').replace(/```$/,'')));}
+  catch(e){toast('BAD PLAN · '+String(e.message).slice(0,80));}});
+$('bPrompt').addEventListener('click',()=>{
+  const t=promptText();
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(()=>toast('BRIEF COPIED')).catch(()=>openModal('AI BRIEF',t,'brief.txt'));
+  else openModal('AI BRIEF',t,'brief.txt');});
+$('bAsk').addEventListener('click',askModel);
+$('bRegen').addEventListener('click',regenerate);
+$('bWire').addEventListener('click',e=>{
+  caveMat.wireframe=!caveMat.wireframe; e.currentTarget.classList.toggle('on',caveMat.wireframe);});
+$('bWater').addEventListener('click',()=>{
+  if(recipe.arch==='maya'){recipe.cave.water=recipe.cave.water?0:1;caves.waterY=recipe.cave.water?MAYA_SEA:null;updateWater();syncUI();return;}if(recipe.arch==='kailash'){toast('NO CAVE WATER IN MOUNTAIN PRESET');return;}recipe.cave.water=recipe.cave.water>0?0:.8;const minY=Math.min(...caves.segs.map(s=>Math.min(s.a[1],s.b[1])));caves.waterY=recipe.cave.water?minY+recipe.cave.water*2.2:null;updateWater();syncUI();});
+$('bSun').addEventListener('click',e=>{
+  sun.intensity=sun.intensity>.2?0:2.6; e.currentTarget.classList.toggle('on',sun.intensity<.2);});
+$('res').addEventListener('change',e=>{
+  recipe.res=e.target.value; regenerate(); toast('RESOLUTION · '+recipe.res);});
+
+/* ── modal ─────────────────────────────────────────── */
+let exporting=false;let mType='text/plain',mName='strata.txt',mApply=null;
+function openModal(title,text,name,type,onApply){
+  if(exporting&&$('direct').checked&&!onApply){saveBlob(new Blob([text],{type:type||'text/plain'}),name);return;}
+  $('mTitle').textContent=title; $('mText').value=text;
+  $('mInfo').textContent=Math.round(new Blob([text]).size/1024)+' KB';
+  mName=name||'strata.txt'; mType=type||'text/plain'; mApply=onApply||null;
+  $('mApply').style.display=onApply?'':'none';
+  $('modal').classList.add('show');
+}
+$('mClose').addEventListener('click',()=>$('modal').classList.remove('show'));
+$('mCopy').addEventListener('click',()=>{
+  const t=$('mText').value;
+  if(navigator.clipboard&&navigator.clipboard.writeText)
+    navigator.clipboard.writeText(t).then(()=>toast('COPIED')).catch(()=>{
+      $('mText').focus();$('mText').select();toast('SELECTED — CTRL+C');});
+  else{$('mText').focus();$('mText').select();toast('SELECTED — CTRL+C');}
+});
+$('mApply').addEventListener('click',()=>{
+  if(!mApply) return;
+  try{mApply($('mText').value);$('modal').classList.remove('show');}
+  catch(e){toast('FAILED · '+String(e.message).slice(0,90));}
+});
+$('mDown').addEventListener('click',()=>{
+  saveBlob(new Blob([$('mText').value],{type:mType}),mName);
+});
+function saveBlob(blob,name){
+  try{
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url; a.download=name;
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),8000);
+    toast('SAVED · '+name);
+  }catch(e){toast('DOWNLOAD BLOCKED — USE COPY');}
+}
+
+/* ── project ───────────────────────────────────────── */
+function project(){return {app:'strata-cave-studio',v:3,recipe:JSON.parse(JSON.stringify(recipe)),strokes:log.slice(),cam:{az:orbit.az,el:orbit.el,dist:orbit.dist,target:orbit.target.toArray()},scene:{wire:!!caveMat.wireframe,sun:sun.intensity,section:sectionEnabled,sectionPosition}};}
+function validatedProject(p){if(!p||typeof p.recipe!=='object'||!p.recipe)throw Error('No recipe in project');const strokes=p.strokes||[];if(!Array.isArray(strokes)||strokes.length>100000)throw Error('Invalid stroke list');const vec=a=>Array.isArray(a)&&a.length===3&&a.every(Number.isFinite);for(const s of strokes){if(!s||!['raise','carve','smooth','flatten','paint','tunnel'].includes(s.t)||!vec(s.p)||!Number.isFinite(s.r)||s.r<.1||s.r>6||!Number.isFinite(s.s)||s.s<0||s.s>1.5||(s.n&&!vec(s.n))||(s.d&&!vec(s.d))||(s.tint&&!/^#[0-9a-f]{6}$/i.test(s.tint)))throw Error('Invalid stroke');}return p;}
+function loadProject(txt){const p=validatedProject(JSON.parse(txt));generate(p.recipe,false);for(const s of p.strokes||[])applyStrokeObj(s);for(const s of p.strokes||[])log.push(s);rebuild();updateWater();if(p.cam){if(Array.isArray(p.cam.target)&&p.cam.target.length===3&&p.cam.target.every(Number.isFinite))orbit.target.fromArray(p.cam.target);orbit.az=Number.isFinite(p.cam.az)?p.cam.az:.85;orbit.el=clamp(Number(p.cam.el)||.5,-.1,1.45);orbit.dist=clamp(Number(p.cam.dist)||82,12,180);}if(p.scene){caveMat.wireframe=!!p.scene.wire;sun.intensity=Number.isFinite(p.scene.sun)?clamp(p.scene.sun,0,2.6):2.6;$('bWire').classList.toggle('on',caveMat.wireframe);if(p.scene.section){sectionPosition=clamp(Number(p.scene.sectionPosition)||0,-18,18);sectionEnabled=true;syncSection();rebuild();}}toast('PROJECT LOADED · '+log.length+' edits');}
+function saveProject(){saveBlob(new Blob([JSON.stringify(project(),null,2)],{type:'application/json'}),slug()+'.json');}
+$('bJSON').onclick=saveProject;
+$('bLoad').onclick=()=>$('fileLoad').click();
+$('fileLoad').onchange=async e=>{try{if(e.target.files[0])loadProject(await e.target.files[0].text());}catch(err){toast('LOAD FAILED · '+err.message);}finally{e.target.value='';}};
+const RECOVERY='strata-studio-v3-maya-recovery';let recoveryLast='';
+function autoSave(){if(document.body.classList.contains('viewer'))return;try{const p=JSON.stringify(project());if(p!==recoveryLast){localStorage.setItem(RECOVERY,p);recoveryLast=p;}}catch(e){$('bRestore').title='Browser storage unavailable or full';}}
+$('bRestore').onclick=()=>{try{const p=localStorage.getItem(RECOVERY);if(!p){toast('NO RECOVERY FOUND');return;}openModal('RECOVERY · restore last autosave',p,'recovery.json','application/json',loadProject);}catch(e){toast('RECOVERY UNAVAILABLE');}};
+
+/* ── exports ──────────────────────────────────────── */
+const slug=()=>recipe.name.replace(/[^a-z0-9_-]+/gi,'-').toLowerCase()||'strata-cavern';
+function exportHTML(editable=false){
+ const clone=document.documentElement.cloneNode(true);clone.querySelectorAll('script[data-strata-preset]').forEach(n=>n.remove());clone.querySelectorAll('#eGrid button,#sw button,#preset option').forEach(n=>n.remove());clone.querySelector('#apiKey').removeAttribute('value');clone.querySelector('#mText').textContent='';clone.querySelector('#plan').textContent='';clone.querySelector('body').className='';clone.querySelector('#load').className='';clone.querySelector('#load').textContent='LOADING STRATA STUDIO…';for(const id of ['exp','modal','toast','hint'])clone.querySelector('#'+id).classList.remove('show');
+ let html='<!doctype html>\n'+clone.outerHTML;const inject='window.__PRESET__='+JSON.stringify({...project(),editable}).replace(/</g,'\\u003c')+';';html=html.replace(/<body[^>]*>/,m=>m+'\n<'+'script data-strata-preset>'+inject+'<'+'/script>');openModal(editable?'EDITABLE STUDIO':'INTERACTIVE VIEWER',html,slug()+(editable?'-studio':'-viewer')+'.html','text/html');
+}
+
+function exportOBJ(){
+  if(!geometry||!geometry.index){toast('NOTHING TO EXPORT');return;}
+  const p=geometry.attributes.position.array,n=geometry.attributes.normal.array,ix=geometry.index.array,c=geometry.attributes.color.array;
+  const out=['# Strata Cave Studio · '+recipe.name,'# Copyright (c) 2026 Yash Munnalal Gupta · MIT','# metres · seed '+recipe.seed,
+    'o '+slug()];
+  for(let i=0;i<p.length;i+=3) out.push('v '+p[i].toFixed(3)+' '+p[i+1].toFixed(3)+' '+p[i+2].toFixed(3)+' '+[c[i],c[i+1],c[i+2]].map(v=>clamp(v,0,1).toFixed(4)).join(' '));
+  for(let i=0;i<n.length;i+=3) out.push('vn '+n[i].toFixed(3)+' '+n[i+1].toFixed(3)+' '+n[i+2].toFixed(3));
+  for(let i=0;i<ix.length;i+=3){const a=ix[i]+1,b=ix[i+1]+1,c=ix[i+2]+1;
+    out.push('f '+a+'//'+a+' '+b+'//'+b+' '+c+'//'+c);}
+  openModal('EXPORT · OBJ MESH',out.join('\n'),slug()+'.obj','text/plain');
+}
+function exportPLY(){
+  if(!geometry) return;
+  const p=geometry.attributes.position.array,n=geometry.attributes.normal.array,
+        c=geometry.attributes.color.array;
+  const cnt=p.length/3, out=['ply','format ascii 1.0','comment Strata Cave Studio · '+recipe.name,'comment Copyright (c) 2026 Yash Munnalal Gupta - MIT',
+    'element vertex '+cnt,'property float x','property float y','property float z',
+    'property float nx','property float ny','property float nz',
+    'property uchar red','property uchar green','property uchar blue','element face '+geometry.index.array.length/3,'property list uchar int vertex_indices','end_header'];
+  for(let i=0;i<cnt;i++){
+    out.push((p[i*3]).toFixed(3)+' '+p[i*3+1].toFixed(3)+' '+p[i*3+2].toFixed(3)+' '
+      +n[i*3].toFixed(3)+' '+n[i*3+1].toFixed(3)+' '+n[i*3+2].toFixed(3)+' '
+      +Math.round(clamp(c[i*3],0,1)*255)+' '+Math.round(clamp(c[i*3+1],0,1)*255)+' '
+      +Math.round(clamp(c[i*3+2],0,1)*255));
+  }
+  const ix=geometry.index.array;for(let i=0;i<ix.length;i+=3)out.push('3 '+ix[i]+' '+ix[i+1]+' '+ix[i+2]);
+  openModal('EXPORT · PLY (MeshLab / CloudCompare)',out.join('\n'),slug()+'.ply','text/plain');
+}
+function exportGLB(){
+ const p=geometry.attributes.position.array,n=geometry.attributes.normal.array,c=geometry.attributes.color.array,ix=geometry.index.array;
+ const arrays=[p,n,c,ix],views=[],access=[],min=[Infinity,Infinity,Infinity],max=[-Infinity,-Infinity,-Infinity];for(let i=0;i<p.length;i++){min[i%3]=Math.min(min[i%3],p[i]);max[i%3]=Math.max(max[i%3],p[i]);}
+ let offset=0;arrays.forEach((a,i)=>{views.push({buffer:0,byteOffset:offset,byteLength:a.byteLength,target:i===3?34963:34962});access.push({bufferView:i,componentType:i===3?5125:5126,count:i===3?a.length:a.length/3,type:i===3?'SCALAR':'VEC3',...(i===0?{min,max}:{})});offset+=a.byteLength;});
+ const gltf={asset:{version:'2.0',generator:'Strata Studio 3',copyright:'© 2026 Yash Munnalal Gupta'},scene:0,scenes:[{nodes:[0]}],nodes:[{mesh:0,name:recipe.name}],meshes:[{primitives:[{attributes:{POSITION:0,NORMAL:1,COLOR_0:2},indices:3,material:0}]}],materials:[{doubleSided:true,pbrMetallicRoughness:{baseColorFactor:[1,1,1,1],metallicFactor:0,roughnessFactor:1}}],buffers:[{byteLength:offset}],bufferViews:views,accessors:access};
+ const raw=new TextEncoder().encode(JSON.stringify(gltf)),jl=(raw.length+3)&~3,buf=new ArrayBuffer(12+8+jl+8+offset),dv=new DataView(buf),u=new Uint8Array(buf);dv.setUint32(0,0x46546c67,true);dv.setUint32(4,2,true);dv.setUint32(8,buf.byteLength,true);dv.setUint32(12,jl,true);dv.setUint32(16,0x4e4f534a,true);u.fill(32,20,20+jl);u.set(raw,20);dv.setUint32(20+jl,offset,true);dv.setUint32(24+jl,0x004e4942,true);let pos=28+jl;for(const a of arrays){u.set(new Uint8Array(a.buffer,a.byteOffset,a.byteLength),pos);pos+=a.byteLength;}saveBlob(new Blob([buf],{type:'model/gltf-binary'}),slug()+'.glb');
+}
+function exportSTL(){const p=geometry.attributes.position.array,ix=geometry.index.array,buf=new ArrayBuffer(84+ix.length/3*50),dv=new DataView(buf);new Uint8Array(buf).set(new TextEncoder().encode('Strata Studio 3 / procedural mesh'));dv.setUint32(80,ix.length/3,true);let at=84;for(let i=0;i<ix.length;i+=3){const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3,ux=p[b]-p[a],uy=p[b+1]-p[a+1],uz=p[b+2]-p[a+2],vx=p[c]-p[a],vy=p[c+1]-p[a+1],vz=p[c+2]-p[a+2];let x=uy*vz-uz*vy,y=uz*vx-ux*vz,z=ux*vy-uy*vx,l=Math.hypot(x,y,z)||1;for(const v of [x/l,y/l,z/l,...p.slice(a,a+3),...p.slice(b,b+3),...p.slice(c,c+3)]){dv.setFloat32(at,v,true);at+=4;}dv.setUint16(at,0,true);at+=2;}saveBlob(new Blob([buf],{type:'model/stl'}),slug()+'.stl');}
+function exportCSV(){if(recipe.arch==='maya'){const rows=['x_model,z_model,height_model'];for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++)rows.push([MINX+x*CS,MINZ+z*CS,hMap[x+z*NX]].map(v=>v.toFixed(3)).join(','));openModal('PROCEDURAL HEIGHT GRID',rows.join('\n'),slug()+'-height-grid.csv','text/csv');return;}const rows=['distance_m,east_m,north_m,elevation_m,radius_m'];caves.trunk.forEach((p,i)=>rows.push([caves.cum[i],p[0],-p[2],p[1],p[3]].map(x=>x.toFixed(3)).join(',')));openModal('CENTERLINE CSV',rows.join('\n'),slug()+'-centerline.csv','text/csv');}
+
+function exportPNG(){
+  try{
+    const rv=ring.visible;ring.visible=false;renderer.render(scene,camera);ring.visible=rv;
+    const url=$('c').toDataURL('image/png');
+    const a=document.createElement('a');
+    a.href=url; a.download=slug()+'.png';
+    document.body.appendChild(a); a.click(); a.remove();
+    toast('SNAPSHOT SAVED');
+  }catch(e){toast('SNAPSHOT BLOCKED');}
+}
+/* DXF R12: centreline + wall triangles, cavers' convention x=E, y=N, z=up */
+function exportDXF(){
+  if(!geometry||!geometry.index){toast('NOTHING TO EXPORT');return;}
+  const p=geometry.attributes.position.array, ix=geometry.index.array;
+  const X=v=>v.toFixed(3), Y=v=>(-v).toFixed(3), Z=v=>v.toFixed(3);
+  const L=[];
+  L.push('0','SECTION','2','HEADER','9','$ACADVER','1','AC1009','0','ENDSEC');
+  L.push('0','SECTION','2','TABLES','0','TABLE','2','LAYER','70','4');
+  [['CENTERLINE','2'],['WALLS','1'],['ENTRANCE','4'],['SURFACE','3']].forEach(([n,c])=>{
+    L.push('0','LAYER','2',n,'70','0','62',c,'6','CONTINUOUS');
+  });
+  L.push('0','ENDTAB','0','ENDSEC','0','SECTION','2','ENTITIES');
+  L.push('0','POLYLINE','8','CENTERLINE','66','1','70','8');
+  for(const t of caves.trunk)
+    L.push('0','VERTEX','8','CENTERLINE','10',X(t[0]),'20',Y(t[2]),'30',Z(t[1]));
+  L.push('0','SEQEND');
+  if(caves.trunk.length)L.push('0','POINT','8','ENTRANCE','10',X(caves.trunk[0][0]),'20',Y(caves.trunk[0][2]),
+    '30',Z(caves.trunk[0][1]));
+  for(let i=0;i<ix.length;i+=3){
+    const a=ix[i]*3,b=ix[i+1]*3,c=ix[i+2]*3;
+    L.push('0','3DFACE','8','WALLS',
+      '10',X(p[a]),'20',Y(p[a+2]),'30',Z(p[a+1]),
+      '11',X(p[b]),'21',Y(p[b+2]),'31',Z(p[b+1]),
+      '12',X(p[c]),'22',Y(p[c+2]),'32',Z(p[c+1]),
+      '13',X(p[c]),'23',Y(p[c+2]),'33',Z(p[c+1]));
+  }
+  L.push('0','ENDSEC','0','EOF');
+  openModal('EXPORT · DXF (AutoCAD · centreline + walls)',L.join('\n'),slug()+'.dxf','text/plain');
+}
+/* SVG relief / survey: plan view + long section, scale bar, north arrow */
+function exportSVG(){
+ if(recipe.arch==='maya'){let a=['<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 850"><rect width="800" height="850" fill="#101b20"/><text x="20" y="30" fill="white" font-size="20">MAYA BAY · PROCEDURAL RELIEF PLAN</text>'];const d=760/NX;for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++){const h=hMap[x+z*NX],c=h<MAYA_SEA?mayaWaterColor(MINX+x*CS,MINZ+z*CS,h):new THREE.Color(h<7.3?'#e9e0c0':'#36572b').lerp(new THREE.Color('#a8b389'),clamp((h-8)/17,0,.8));a.push(`<rect x="${20+x*d}" y="${45+z*d}" width="${d+.3}" height="${d+.3}" fill="rgb(${c.r*255|0},${c.g*255|0},${c.b*255|0})"/>`);}a.push('<text x="20" y="830" fill="white" font-size="14">Artistic model units · not a surveyed map</text></svg>');openModal('RELIEF PLAN',a.join(''),slug()+'-relief.svg','image/svg+xml');return;}
+  const Wd=1180,Ht=760,pad=48;
+  const tr=caves.trunk;if(!tr.length){toast('SURVEY REQUIRES A CAVE NETWORK');return;}
+  let minX=1e9,maxX=-1e9,minZ=1e9,maxZ=-1e9,minY=1e9,maxY=-1e9;
+  tr.forEach(t=>{minX=Math.min(minX,t[0]-t[3]);maxX=Math.max(maxX,t[0]+t[3]);
+    minZ=Math.min(minZ,t[2]-t[3]);maxZ=Math.max(maxZ,t[2]+t[3]);
+    minY=Math.min(minY,t[1]-t[3]);maxY=Math.max(maxY,t[1]+t[3]);});
+  const planW=maxX-minX,planH=maxZ-minZ;
+  const s1=Math.min((Wd-pad*2)/planW,(Ht*.46-pad)/planH);
+  const secH=Ht*.44;
+  const s2=Math.min((Wd-pad*2)/Math.max(caves.len,1),(secH-pad)/Math.max(maxY-minY,1));
+  const cx=v=>pad+(v-minX)*s1, cz=v=>Ht*.50-pad-(v-minZ)*s1;
+  const sx=v=>pad+v*s2, sy=v=>Ht-pad-(v-minY)*s2;
+  const cols={rock:recipe.palette.rock,mineral:recipe.palette.mineral};
+  let g='';
+  g+='<rect width="'+Wd+'" height="'+Ht+'" fill="#f7f5ef"/>';
+  g+='<g stroke="#c9c2b4" stroke-width="1" opacity=".55">';
+  for(let i=0;i<=Math.ceil(Wd/20);i++) g+='<line x1="'+i*20+'" y1="0" x2="'+i*20+'" y2="'+Ht+'"/>';
+  for(let i=0;i<=Math.ceil(Ht/20);i++) g+='<line x1="0" y1="'+i*20+'" x2="'+Wd+'" y2="'+i*20+'"/>';
+  g+='</g>';
+  /* plan */
+  g+='<path fill="'+cols.rock+'" fill-opacity=".28" stroke="'+cols.rock+'" stroke-width="1.2" d="';
+  tr.forEach((t,i)=>{g+=(i?'L':'M')+cx(t[0]).toFixed(1)+' '+cz(t[2]).toFixed(1);});
+  g+='"/>';
+  tr.forEach(t=>{
+    g+='<circle cx="'+cx(t[0]).toFixed(1)+'" cy="'+cz(t[2]).toFixed(1)+'" r="'
+      +(t[3]*s1).toFixed(1)+'" fill="'+cols.rock+'" fill-opacity=".14" stroke="'
+      +cols.rock+'" stroke-opacity=".5" stroke-width=".8"/>';
+  });
+  g+='<polyline fill="none" stroke="#7a4f2a" stroke-width="1.6" stroke-dasharray="7 4" points="'
+    +tr.map(t=>cx(t[0]).toFixed(1)+','+cz(t[2]).toFixed(1)).join(' ')+'"/>';
+  for(let d=0;d<=caves.len;d+=5){
+    const s=pathAt(d); if(!s) continue;
+    g+='<circle cx="'+cx(s.p.x).toFixed(1)+'" cy="'+cz(s.p.z).toFixed(1)
+      +'" r="3" fill="#fff" stroke="#7a4f2a" stroke-width="1.1"/>';
+  }
+  g+='<g font-family="monospace" font-size="13" fill="#4a4438">'
+    +'<text x="'+pad+'" y="'+(Ht*.50-8)+'" letter-spacing="3">PLAN</text>'
+    +'<text x="'+pad+'" y="'+(Ht*.50+12)+'" font-size="11">Procedural centerline · not a measured survey</text></g>';
+  /* north arrow */
+  g+='<g transform="translate('+(Wd-pad-26)+',60)">'
+    +'<path d="M0 26 L0 -18" stroke="#4a4438" stroke-width="1.6"/>'
+    +'<path d="M0 -18 L-7 -4 L7 -4 Z" fill="#4a4438"/>'
+    +'<text x="0" y="38" font-family="monospace" font-size="12" fill="#4a4438" text-anchor="middle">N</text></g>';
+  /* long section */
+  g+='<g font-family="monospace" font-size="13" fill="#4a4438">'
+    +'<text x="'+pad+'" y="'+(Ht*.50+30)+'" letter-spacing="3">LONG SECTION</text></g>';
+  let ceil='',floor='';
+  tr.forEach((t,i)=>{
+    const d=caves.cum[i];
+    ceil+=(i?'L':'M')+sx(d).toFixed(1)+' '+sy(t[1]+t[3]).toFixed(1);
+    floor+=(i?'L':'M')+sx(d).toFixed(1)+' '+sy(t[1]-t[3]).toFixed(1);
+  });
+  g+='<path fill="'+cols.mineral+'" fill-opacity=".5" stroke="'+cols.rock+'" stroke-width="1.2" d="'
+    +ceil+' L'+sx(caves.len).toFixed(1)+' '+sy(tr[tr.length-1][1]-tr[tr.length-1][3]).toFixed(1)
+    +tr.map((t,i)=>'L'+sx(caves.cum[i]).toFixed(1)+' '+sy(t[1]-t[3]).toFixed(1)).reverse().join('')+'Z"/>';
+  g+='<path fill="none" stroke="#7a4f2a" stroke-width="1.5" stroke-dasharray="6 4" d="'
+    +tr.map((t,i)=>(i?'L':'M')+sx(caves.cum[i]).toFixed(1)+' '+sy(t[1]).toFixed(1)).join('')+'"/>';
+  g+='<path fill="none" stroke="'+cols.rock+'" stroke-width="1.2" d="'+ceil+'"/>';
+  g+='<path fill="none" stroke="'+cols.rock+'" stroke-width="1.2" d="'+floor+'"/>';
+  for(let d=0;d<=caves.len;d+=5){
+    const s=pathAt(d); if(!s) continue;
+    g+='<line x1="'+sx(d).toFixed(1)+'" y1="'+(sy(s.p.y)+6).toFixed(1)+'" x2="'
+      +sx(d).toFixed(1)+'" y2="'+(sy(s.p.y)-6).toFixed(1)+'" stroke="#7a4f2a" stroke-width="1"/>';
+  }
+  /* scale bar + title */
+  g+='<g transform="translate('+(Wd-pad-160)+','+(Ht-pad-24)+')" font-family="monospace">'
+    +'<line x1="0" y1="0" x2="120" y2="0" stroke="#4a4438" stroke-width="2"/>'
+    +'<line x1="0" y1="-5" x2="0" y2="5" stroke="#4a4438" stroke-width="2"/>'
+    +'<line x1="120" y1="-5" x2="120" y2="5" stroke="#4a4438" stroke-width="2"/>'
+    +'<text x="60" y="16" font-size="11" fill="#4a4438" text-anchor="middle">'
+    +Math.round(120/s1)+' m</text></g>';
+  g+='<text x="'+pad+'" y="30" font-family="monospace" font-size="20" fill="#2f2a22" letter-spacing="1">'
+    +esc(recipe.name)+'</text>';
+  g+='<text x="'+pad+'" y="50" font-family="monospace" font-size="11" fill="#6a6154">'
+    +Math.round(caves.len)+' m passage · seed '+recipe.seed+' · '+recipe.arch+' · Strata Cave Studio</text>';
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" width="'+Wd+'" height="'+Ht+'" viewBox="0 0 '
+    +Wd+' '+Ht+'">'+g+'</svg>';
+  openModal('EXPORT · SVG SURVEY (plan + long section)',svg,slug()+'-survey.svg','image/svg+xml');
+}
+$('bExp').addEventListener('click',()=>$('exp').classList.toggle('show'));
+$('eClose').addEventListener('click',()=>$('exp').classList.remove('show'));
+function withMayaWater(fn){
+ if(recipe.arch!=='maya'||!waterMesh||!recipe.cave.water)return fn();
+ const land=geometry,sea=waterMesh.geometry,g=new THREE.BufferGeometry(),count=land.attributes.position.array.length/3;
+ for(const key of ['position','normal','color']){const a=land.attributes[key].array,b=sea.attributes[key].array,all=new Float32Array(a.length+b.length);all.set(a);all.set(b,a.length);g.setAttribute(key,new THREE.BufferAttribute(all,3));}
+ const a=land.index.array,b=sea.index.array,all=new Uint32Array(a.length+b.length);all.set(a);for(let i=0;i<b.length;i++)all[a.length+i]=b[i]+count;g.setIndex(new THREE.BufferAttribute(all,1));
+ geometry=g;try{return fn();}finally{geometry=land;g.dispose();}
+}
+const exportsList=[['HTML viewer','Offline interactive read-only scene',()=>exportHTML(false)],['HTML editor','Offline editable studio with your scene',()=>exportHTML(true)],['GLB','Binary glTF · colored indexed mesh',exportGLB],['OBJ','Mesh + vertex RGB extension',exportOBJ],['PLY','Colored vertices + triangle faces',exportPLY],['STL','Binary mesh · validate before printing',exportSTL],['DXF','CAD triangles + cave centerline',exportDXF],['SVG survey','Relief plan or cave plan + section',exportSVG],['CSV grid / centerline','Terrain heights or cave station coordinates',exportCSV],['PNG','Clean viewport snapshot',exportPNG],['Project JSON','Editable recipe + all strokes',saveProject]];
+for(const [t,d,fn] of exportsList){const b=document.createElement('button');b.innerHTML=t+'<small>'+d+'</small>';b.onclick=()=>{$('exp').classList.remove('show');exporting=true;try{if(dirty){rebuild();dirty=false;}const full=sectionEnabled&&['GLB','OBJ','PLY','STL','DXF'].includes(t);if(full){sectionEnabled=false;rebuild();}try{if(['GLB','OBJ','PLY'].includes(t))withMayaWater(fn);else fn();}finally{if(full){sectionEnabled=true;rebuild();}}}catch(e){toast('EXPORT FAILED · '+e.message);}finally{exporting=false;}};$('eGrid').append(b);}
+
+/* ── publish ──────────────────────────────────────── */
+$('bPub').onclick=()=>openModal('PUBLISH · static hosting','Export HTML viewer → rename to index.html → upload to a static host (GitHub Pages, Cloudflare Pages or Hugging Face Static Space). The default local renderer is bundled; no API key or network required. Optional ?renderer=three loads Three.js from CDN. Never publish credentials or private project data.','publishing-guide.txt');
+
+/* ── map ──────────────────────────────────────────── */
+function drawMap(){
+  const cv=$('map'),g=cv.getContext('2d'),W=cv.width,H=cv.height;
+  g.clearRect(0,0,W,H);
+  g.fillStyle='rgba(255,255,255,.03)'; g.fillRect(0,0,W,H);
+  const sx=W/(WX+6),sz=H/(WZ+6);
+  const X=x=>(x+WX/2+3)*sx,Z=z=>(z+WZ/2+3)*sz;
+  if(recipe.arch==='maya'){for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++){const h=hMap[x+z*NX],c=h<MAYA_SEA?mayaWaterColor(MINX+x*CS,MINZ+z*CS,h):new THREE.Color(h<7.3?'#e9e0c0':'#36572b').lerp(new THREE.Color('#a8b389'),clamp((h-8)/17,0,.8));g.fillStyle=`rgb(${c.r*255|0},${c.g*255|0},${c.b*255|0})`;g.fillRect(X(MINX+x*CS),Z(MINZ+z*CS),CS*sx+1,CS*sz+1);}return;}
+  if(recipe.arch==='kailash'){for(let z=0;z<NZ;z++)for(let x=0;x<NX;x++){const v=clamp(hMap[x+z*NX]/20,0,1);g.fillStyle='rgb('+Math.round(38+v*190)+','+Math.round(42+v*190)+','+Math.round(48+v*195)+')';g.fillRect(X(MINX+x*CS),Z(MINZ+z*CS),CS*sx+1,CS*sz+1);}return;}
+  g.strokeStyle='rgba(255,201,135,.75)'; g.lineWidth=2.6; g.lineJoin='round';
+  g.beginPath();
+  caves.trunk.forEach((p,i)=>{i?g.lineTo(X(p[0]),Z(p[2])):g.moveTo(X(p[0]),Z(p[2]));});
+  g.stroke();
+  g.fillStyle='#5fd8e8'; g.beginPath();
+  g.arc(X(caves.entry[0]),Z(caves.entry[2]),3.4,0,6.3); g.fill();
+  g.save(); g.translate(X(camera.position.x),Z(camera.position.z));
+  g.rotate(Math.atan2(-Math.sin(flyYaw),-Math.cos(flyYaw))+Math.PI/2);
+  g.fillStyle='#ffc987'; g.beginPath(); g.moveTo(0,-5); g.lineTo(3.4,3.4); g.lineTo(-3.4,3.4); g.fill();
+  g.restore();
+  g.fillStyle='rgba(255,255,255,.34)'; g.font='10px monospace';
+  g.fillText(Math.round(caves.len)+' m · '+recipe.res,6,H-7);
+}
+
+/* ── input ────────────────────────────────────────── */
+const canvas=$('c');let editing=false;
+function setEditing(v){if(v&&sectionEnabled)setSection(false);editing=v;$('bEdit').textContent=v?'SCULPT ON':'SCULPT OFF';$('bEdit').classList.toggle('on',v);canvas.style.cursor=v?'crosshair':'grab';}
+function syncSection(){$('bSection').classList.toggle('on',sectionEnabled);$('sectionSlider').hidden=!sectionEnabled;$('sectionX').value=sectionPosition;$('vSection').textContent=sectionPosition.toFixed(1);}
+function setSection(on){sectionEnabled=on;if(on){setEditing(false);setMode('surface');orbit.az=.18;orbit.el=.38;orbit.dist=72;}syncSection();rebuild();}
+$('bSection').onclick=()=>{if(!sectionEnabled)sectionPosition=clamp(Math.round(caves.entry[0]/.6)*.6,-18,18);setSection(!sectionEnabled);};$('sectionX').oninput=e=>{$('vSection').textContent=(+e.target.value).toFixed(1);};$('sectionX').onchange=e=>{sectionPosition=+e.target.value;rebuild();};
+function auditMesh(){const ix=geometry.index.array,p=geometry.attributes.position.array,counts=new Map();let bad=0;for(let i=0;i<ix.length;i+=3){const a=ix[i],b=ix[i+1],c=ix[i+2];if(a===b||b===c||c===a)bad++;for(const [u,v] of [[a,b],[b,c],[c,a]]){const key=Math.min(u,v)*p.length+Math.max(u,v);counts.set(key,(counts.get(key)||0)+1);}}let open=0,non=0;for(const n of counts.values()){if(n===1)open++;if(n>2)non++;}return {vertices:p.length/3,triangles:ix.length/3,boundaryEdges:open,nonManifoldEdges:non,repeatedIndexFaces:bad};}
+$('bAudit').onclick=()=>{const a=auditMesh();openModal('MESH CHECK · topology',JSON.stringify(a,null,2)+'\n\n'+(!a.boundaryEdges&&!a.nonManifoldEdges?'No boundary or multi-face edges detected.':'Mesh has topology issues; repair before printing.')+'\nThis check does not detect self-intersections or certify print readiness.',slug()+'-mesh-check.txt');};
+$('bEdit').onclick=()=>setEditing(!editing);$('bRedo').onclick=doRedo;$('bHide').onclick=()=>document.body.classList.toggle('clean');
+$('bHome').onclick=()=>{setMode('surface');frameScene();};$('bTop').onclick=()=>{setMode('surface');orbit.el=1.44;orbit.dist=82;};
+for(const [key,a] of Object.entries(ARCH)){const o=document.createElement('option');o.value=key;o.textContent=a.lab;$('preset').append(o);}
+function syncParams(){$('preset').value=recipe.arch;$('sceneName').textContent=recipe.name+' / '+recipe.res;$('pSeed').value=recipe.seed;$('pRadius').value=recipe.cave.trunkR;$('pDepth').value=recipe.cave.depth;$('pBranches').value=recipe.cave.branches;$('pChambers').value=recipe.cave.chambers;$('pRelief').value=recipe.surface.amp;$('bIn').disabled=['kailash','maya'].includes(recipe.arch);for(const id of ['pRadius','pDepth','pBranches','pChambers','pRelief'])$(id).disabled=['kailash','maya'].includes(recipe.arch);}
+$('bPreset').onclick=()=>{const a=$('preset').value,rec=archRecipe(a,1337);rec.res=$('res').value;const info=KB.find(e=>e.arch===a);if(info){rec.name=info.n;$('loc').value=info.n;$('brief').innerHTML='<b>'+esc(info.n)+'</b><br>'+info.t.map(t=>'· '+esc(t)).join('<br>');}generate(rec,false);toast('PRESET CREATED');};
+$('bParams').onclick=()=>{recipe.seed=+$('pSeed').value;recipe.cave.trunkR=+$('pRadius').value;recipe.cave.depth=+$('pDepth').value;recipe.cave.branches=+$('pBranches').value;recipe.cave.chambers=+$('pChambers').value;recipe.surface.amp=+$('pRelief').value;regenerate();};
+setEditing(false);
+
+canvas.addEventListener('contextmenu',e=>e.preventDefault());
+canvas.addEventListener('pointerdown',e=>{
+  lastX=e.clientX; lastY=e.clientY;ndc.set(e.clientX/window.innerWidth*2-1,-e.clientY/window.innerHeight*2+1);updateHover();
+  if(mode==='surface'&&(!editing||document.body.classList.contains('viewer'))){orbiting=true;canvas.setPointerCapture?.(e.pointerId);return;}
+  if(e.button===2||e.shiftKey){orbiting=true;return;}
+  if(e.button!==0) return;
+  if(mode!=='surface'){
+    if(!document.pointerLockElement){
+      try{const pr=canvas.requestPointerLock(); if(pr&&pr.catch) pr.catch(()=>{});}catch(err){}
+    }
+    if(editing&&hover){pushUndo();sculpting=true;strokeAt();}
+  }else if(hover){pushUndo();sculpting=true;strokeAt();}
+  else orbiting=true;
+});
+canvas.addEventListener('pointermove',e=>{
+  const dx=(e.movementX!==undefined?e.movementX:e.clientX-lastX)||0;
+  const dy=(e.movementY!==undefined?e.movementY:e.clientY-lastY)||0;
+  lastX=e.clientX; lastY=e.clientY;
+  if(mode!=='surface'){
+    if(document.pointerLockElement||sculpting){
+      flyYaw-=dx*.0022; flyPitch=clamp(flyPitch-dy*.0022,-1.45,1.45);}
+    if(sculpting) strokeAt();
+    return;
+  }
+  if(orbiting){orbit.az-=dx*.006; orbit.el=clamp(orbit.el+dy*.005,-.1,1.45); return;}
+  ndc.set((e.clientX/window.innerWidth)*2-1,-(e.clientY/window.innerHeight)*2+1);
+  if(sculpting){updateHover();strokeAt();}
+});
+function endPointer(){
+  if(sculpting){sculpting=false;dirty=false;rebuild();autoSave();}
+  orbiting=false;
+}
+window.addEventListener('pointerup',endPointer);window.addEventListener('pointercancel',endPointer);
+canvas.addEventListener('wheel',e=>{
+  if(mode==='surface'){orbit.dist=clamp(orbit.dist+e.deltaY*.05,12,180); e.preventDefault();}
+},{passive:false});
+window.addEventListener('keydown',e=>{
+  if(e.target.closest('input,textarea,select,[contenteditable]')||document.body.classList.contains('viewer'))return;
+  if(e.code==='Escape'){$('exp').classList.remove('show');$('modal').classList.remove('show');document.body.classList.remove('clean');}
+  if(e.code==='KeyZ'&&(e.ctrlKey||e.metaKey)&&e.shiftKey){e.preventDefault();doRedo();return;}
+  if(e.code==='KeyY'&&(e.ctrlKey||e.metaKey)){e.preventDefault();doRedo();return;}
+  if(['KeyW','KeyA','KeyS','KeyD','Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight','ControlLeft'].indexOf(e.code)>=0) e.preventDefault();
+  keys.add(e.code);
+  if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'){e.preventDefault();doUndo();}
+});
+window.addEventListener('keyup',e=>keys.delete(e.code));
+window.addEventListener('blur',()=>keys.clear());
+window.addEventListener('resize',()=>{
+  camera.aspect=window.innerWidth/window.innerHeight; camera.updateProjectionMatrix();
+  renderer.setSize(window.innerWidth,window.innerHeight);
+});
+
+/* ── loop ─────────────────────────────────────────── */
+let prev=performance.now(),fpsT=0,fpsN=0,first=true;
+function loop(now){
+  requestAnimationFrame(loop);
+  const dt=Math.min(.05,(now-prev)/1000); prev=now;
+  if(!first){
+    updateCamera(dt); if(editing)updateHover();else ring.visible=false;
+    if(dirty&&now-lastBuild>130){dirty=false;lastBuild=now;rebuild();}
+  }
+  first=false;
+  fpsN++; fpsT+=dt;
+  if(fpsT>.5){$('sF').textContent=Math.round(fpsN/fpsT);fpsN=0;fpsT=0;drawMap();}
+  renderer.render(scene,camera);
+}
+
+/* ── boot ─────────────────────────────────────────── */
+const PRESET=window.__PRESET__||null;
+try{if(PRESET&&PRESET.recipe){loadProject(JSON.stringify(PRESET));$('loc').value=recipe.name;if(!PRESET.editable)document.body.classList.add('viewer');}else {const r=archRecipe('maya',1337);r.name='Maya Bay, Thailand';r.res='fine';generate(r,false);$('loc').value=r.name;const info=KB[0];$('brief').innerHTML='<b>'+esc(info.n)+'</b><br>'+info.t.map(t=>'· '+esc(t)).join('<br>');}setMode('surface');$('load').classList.add('gone');requestAnimationFrame(t=>{prev=t;loop(t);});if(!PRESET||PRESET.editable){recoveryLast=JSON.stringify(project());setInterval(autoSave,5000);window.addEventListener('pagehide',autoSave);}}catch(err){$('load').textContent='BUILD FAILED: '+err.message;console.error(err);}
+
+</script>
+</body>
+</html>

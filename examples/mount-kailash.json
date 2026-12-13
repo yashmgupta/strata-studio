@@ -1,0 +1,45 @@
+{
+  "app": "strata-cave-studio",
+  "v": 3,
+  "recipe": {
+    "name": "Mount Kailash · artistic relief",
+    "seed": 1337,
+    "arch": "kailash",
+    "res": "fine",
+    "surface": {
+      "base": 14,
+      "amp": 4.2
+    },
+    "cave": {
+      "trunkR": 2.3,
+      "depth": 10,
+      "branches": 0,
+      "chambers": 0,
+      "water": 0,
+      "crystals": 0
+    },
+    "palette": {
+      "rock": "#554e49",
+      "mineral": "#f0f3f2",
+      "grass": "#82756a",
+      "soil": "#76675a"
+    }
+  },
+  "strokes": [],
+  "cam": {
+    "az": 0.85,
+    "el": 0.5,
+    "dist": 82,
+    "target": [
+      0,
+      9.6,
+      0
+    ]
+  },
+  "scene": {
+    "wire": false,
+    "sun": 2.6,
+    "section": false,
+    "sectionPosition": 0
+  }
+}

@@ -1,0 +1,45 @@
+{
+  "app": "strata-cave-studio",
+  "v": 3,
+  "recipe": {
+    "name": "Limestone cavern · procedural study",
+    "seed": 1337,
+    "arch": "dry",
+    "res": "standard",
+    "surface": {
+      "base": 14,
+      "amp": 4.2
+    },
+    "cave": {
+      "trunkR": 2.3,
+      "depth": 13,
+      "branches": 3,
+      "chambers": 2,
+      "water": 0,
+      "crystals": 1
+    },
+    "palette": {
+      "rock": "#9a8c77",
+      "mineral": "#e6ddc6",
+      "grass": "#5c6b3a",
+      "soil": "#7a6349"
+    }
+  },
+  "strokes": [],
+  "cam": {
+    "az": 0.85,
+    "el": 0.5,
+    "dist": 82,
+    "target": [
+      0,
+      9.6,
+      0
+    ]
+  },
+  "scene": {
+    "wire": false,
+    "sun": 2.6,
+    "section": false,
+    "sectionPosition": 0
+  }
+}

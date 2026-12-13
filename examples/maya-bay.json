@@ -1,0 +1,45 @@
+{
+  "app": "strata-cave-studio",
+  "v": 3,
+  "recipe": {
+    "name": "Maya Bay, Thailand",
+    "seed": 1337,
+    "arch": "maya",
+    "res": "fine",
+    "surface": {
+      "base": 14,
+      "amp": 4.2
+    },
+    "cave": {
+      "trunkR": 2.3,
+      "depth": 10,
+      "branches": 0,
+      "chambers": 0,
+      "water": 1,
+      "crystals": 0
+    },
+    "palette": {
+      "rock": "#8d8c7b",
+      "mineral": "#f7edda",
+      "grass": "#426c29",
+      "soil": "#9e956c"
+    }
+  },
+  "strokes": [],
+  "cam": {
+    "az": 1.43,
+    "el": 0.84,
+    "dist": 68,
+    "target": [
+      0,
+      8,
+      -1
+    ]
+  },
+  "scene": {
+    "wire": false,
+    "sun": 2.6,
+    "section": false,
+    "sectionPosition": 0
+  }
+}
